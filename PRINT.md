@@ -15,10 +15,10 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 
 ## Files
 
-- `lib/config.js` — **the one place to edit**: contract + RPC (Base Sepolia now, same as `editions/index.html`), papers (Lulu product codes + print mode), countries offered, shipping levels, pricing (buffer, margin), Lulu environment.
+- `lib/config.js` — **the one place to edit**: contract + RPC (Base Sepolia now, same as `editions/index.html`), papers (Lulu product codes + print mode: `cream` = black on cream paper, `color` = the edition's background printed to the edge on white paper, 0.125 in bleed), countries offered, shipping levels, pricing (buffer, margin), Lulu environment.
 - `lib/render.js` — interior + cover PDFs from `editions/src` (the GENERATED copy of `book/`; run `node scripts/build.mjs --site ../website/editions` in `book/` after changing the book). Cover width comes from Lulu's cover-dimensions for the real page count. Page boxes fixed to the exact size with pdf-lib.
 - `lib/fulfill.js` — the steps after payment, each recorded on the order (`paid → rendering → rendered → placed → shipped`, or `failed` with the error).
-- `lib/orders.js` — order records (`orders/<session>.json`), job links (`lulu/<job>.json`) and PDFs (`prints/<seed>/<paper>-v1/…`, random-suffixed URLs) in Vercel Blob.
+- `lib/orders.js` — order records (`orders/<session>.json`), job links (`lulu/<job>.json`) and PDFs (`prints/<seed>/<paper>-<renderer version>/…`, random-suffixed URLs; `RENDERER_VERSION` in `lib/fulfill.js`, bumped when the print layout changes) in Vercel Blob.
 - `lib/chain.js`, `lib/lulu.js`, `lib/price.js` — contract reads + signature check, Lulu API, buyer price.
 - `print/index.html`, `print/thanks.html` — the order page and the after-payment page.
 - `scripts/dev.mjs` — local server for everything; `scripts/lulu-webhook.mjs` — registers the Lulu webhook.
