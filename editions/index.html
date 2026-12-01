@@ -59,8 +59,8 @@
     button.b.hot { border-color: var(--pink); }
     .msg { font-size: 0.75rem; line-height: 1.7; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
     .msg.err { color: var(--pink); }
-    .pickr { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.4rem; align-items: stretch; }
-    #pgrid { display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; }
+    .pickr { display: flex; flex-direction: column; gap: 1.4rem; }
+    #pgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
     #pgrid .cell { gap: 0.25rem; }
     #pgrid .cvr { gap: 0; }
     .ed { display: grid; grid-template-columns: minmax(0, 18rem) 1fr; gap: 1.4rem; align-items: start; flex: 1; }
@@ -139,10 +139,7 @@
       .masthead { margin-top: 3.5rem; }
       .ed { grid-template-columns: 1fr; }
       .ed .cv { max-width: 18rem; }
-      .pickr { grid-template-columns: 1fr; }
-      .pickr .card { order: -1; }
-      #pgrid { flex-direction: row; flex-wrap: wrap; }
-      #pgrid .cell { width: calc((100% - 1.6rem) / 3); }
+      #pgrid { gap: 0.5rem; }
       #hud { font-size: 9px; padding: 0 6px; }
       #hud .hc { gap: 6px; }
       #hud #back, #hud #mintthis, #hud #printorder { padding: 5px 7px; }
@@ -171,7 +168,6 @@
   </section>
 
   <section class="pickr" id="edition">
-    <div id="pgrid" aria-label="Five editions to choose from"></div>
     <div class="card">
     <div class="ed">
       <div class="cv" id="e-cover" title="Read this edition"></div>
@@ -199,6 +195,7 @@
       </div>
     </div>
     </div>
+    <div id="pgrid" aria-label="Five editions to choose from"></div>
   </section>
 
   <section class="sec" id="minted" hidden>
