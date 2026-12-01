@@ -59,7 +59,11 @@
     button.b.hot { border-color: var(--pink); }
     .msg { font-size: 0.75rem; line-height: 1.7; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
     .msg.err { color: var(--pink); }
-    .ed { display: grid; grid-template-columns: minmax(0, 14rem) 1fr; gap: 1.4rem; align-items: start; }
+    .pickr { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.4rem; align-items: stretch; }
+    #pgrid { display: flex; flex-direction: column; gap: 0.6rem; }
+    #pgrid .cell { gap: 0.25rem; }
+    #pgrid .cvr { gap: 0; }
+    .ed { display: grid; grid-template-columns: minmax(0, 18rem) 1fr; gap: 1.4rem; align-items: start; }
     .ed .lf { display: flex; flex-direction: column; gap: 0.7rem; }
     .ed .lf .acts { flex-direction: column; align-items: stretch; gap: 0.4rem; }
     .ed .lf button.b { width: 100%; font-size: 0.62rem; letter-spacing: 0.18em; padding: 0.6rem 0.5rem; }
@@ -75,8 +79,6 @@
 
     /* ---- the previews and the minted editions: covers ---- */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1rem; }
-    #pgrid { grid-template-columns: repeat(5, 1fr); }
-    @media (max-width: 700px) { #pgrid { grid-template-columns: repeat(2, 1fr); } }
     .cvr { display: flex; flex-direction: column; gap: 0.45rem; width: 100%; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; }
     .cvr .im { position: relative; aspect-ratio: 3 / 4; border: 1px solid var(--rule); background: var(--ground); overflow: hidden; }
     .cvr .im svg { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 0.8rem); max-height: calc(100% - 0.8rem); box-shadow: 0 1px 2px var(--shadow); }
@@ -136,7 +138,11 @@
       :root { --col: calc(100vw - 2rem); }
       .masthead { margin-top: 3.5rem; }
       .ed { grid-template-columns: 1fr; }
-      .ed .lf { max-width: 14rem; }
+      .ed .lf { max-width: 18rem; }
+      .pickr { grid-template-columns: 1fr; }
+      .pickr .card { order: -1; }
+      #pgrid { flex-direction: row; flex-wrap: wrap; }
+      #pgrid .cell { width: calc((100% - 1.6rem) / 3); }
       #hud { font-size: 9px; padding: 0 6px; }
       #hud .hc { gap: 6px; }
       #hud #back, #hud #mintthis, #hud #printorder { padding: 5px 7px; }
@@ -164,7 +170,9 @@
     <p class="body">One text, a different book per seed. The 31 chapters written in Marfa, Texas, on October 24, 2026 are set again for every edition: pick your unique edition or generate new ones. Mint it or get a printed copy of that unique edition. Each seed determines the cover, the palette, the type and the grammar of every page. No two covers are exactly the same.</p>
   </section>
 
-  <section class="card" id="edition">
+  <section class="pickr" id="edition">
+    <div id="pgrid" aria-label="Five editions to choose from"></div>
+    <div class="card">
     <div class="ed">
       <div class="lf">
         <div class="cv" id="e-cover" title="Read this edition"></div>
@@ -193,12 +201,7 @@
         <span class="tracked" id="acct"></span>
       </div>
     </div>
-  </section>
-
-  <section class="sec" id="previews">
-    <div class="head"><h2>Choose from these ten</h2></div>
-    <p class="body" style="margin-bottom:1rem">Ten books from ten random seeds. Click one to see it above, then read it or mint it: its seed becomes your token's seed, and the book you read is the book you mint. <i>Another</i> replaces one book with one from a new seed.</p>
-    <div class="grid" id="pgrid"></div>
+    </div>
   </section>
 
   <section class="sec" id="minted" hidden>
@@ -293,7 +296,7 @@
     if (!sale || !cur) return;
     var minted = cur.id !== null;
     $('#mintbtn').disabled = !sale.open;
-    if (minted) say(cur.hash ? 'Minted: edition #' + cur.id + ' is yours.' : 'Edition #' + cur.id + ' is minted. Choose one of the ten below to mint your own.');
+    if (minted) say(cur.hash ? 'Minted: edition #' + cur.id + ' is yours.' : 'Edition #' + cur.id + ' is minted. Choose one of the five to mint your own.');
     else if (!sale.open) say('The sale is ' + why(sale) + '.');
     else if (!account) say('Mint: the wallet connects to ' + CONFIG.chainName + ', then asks you to confirm one free transaction.');
     else say('Ready. Mint: the wallet asks you to confirm one free transaction on ' + CONFIG.chainName + '.');
@@ -388,7 +391,7 @@
       var same = onchain.toLowerCase() === seed.toLowerCase();
       // the candidate's tile becomes a minted one (the row of minted editions is refreshed right after)
       var cell = document.querySelector('#pgrid .cell[data-seed="' + seed + '"]');
-      if (cell) { cell.querySelector('.ac').innerHTML = '<span class="tracked" style="color:var(--pink)">yours \u00b7 #' + id + '</span>'; cell.querySelector('.cvr small b').textContent = '#' + id; cell.querySelector('.cvr').onclick = function () { pick(onchain, id, true); }; }
+      if (cell) { cell.querySelector('.ac').innerHTML = '<span class="tracked" style="color:var(--pink)">yours \u00b7 #' + id + '</span>'; cell.querySelector('.cvr').onclick = function () { pick(onchain, id, true); }; }
       if (cur && cur.seed === seed) select(onchain, id, hash, true);
       if (!same) say('Minted edition #' + id + '. The seed on chain differs from the one chosen: the contract drew its own.', true);
     });
@@ -399,22 +402,22 @@
       return word(r, 0);
     });
   }
-  // ---- the rows of covers: ten candidates from random seeds, and the minted editions from chain; a cover only selects ----
+  // ---- the covers: five candidates from random seeds beside the panel, and the minted editions below; a cover only selects ----
   function randomSeed() { var a = new Uint8Array(32); crypto.getRandomValues(a); return '0x' + Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
   function coverButton(seed, label, onclick) {
     var ed = DS.edition(seed, B), b = document.createElement('button'); b.type = 'button'; b.className = 'cvr'; b.dataset.seed = seed;
-    b.innerHTML = '<div class="im">' + DS.coverSVG(ed) + '</div><small><b>' + (label || 'edition ' + ed.id) + '</b><br>' + ed.pal.n + ' \u00b7 ' + ed.type.n + ' \u00b7 ' + ed.fmt.n + '</small>';
+    b.innerHTML = '<div class="im">' + DS.coverSVG(ed) + '</div>' + (label === null ? '' : '<small><b>' + (label || 'edition ' + ed.id) + '</b><br>' + ed.pal.n + ' \u00b7 ' + ed.type.n + ' \u00b7 ' + ed.fmt.n + '</small>');
     b.onclick = onclick; return b;
   }
   function previewCell(seed) {
     var ed = DS.edition(seed, B), cell = document.createElement('div'); cell.className = 'cell'; cell.dataset.seed = seed;
-    cell.appendChild(coverButton(seed, 'edition ' + ed.id, function () { pick(seed); }));
+    cell.appendChild(coverButton(seed, null, function () { pick(seed); }));
     var ac = document.createElement('div'); ac.className = 'ac';
     var an = document.createElement('button'); an.type = 'button'; an.textContent = 'Another'; an.title = 'Replace this book with one from a new seed';
     an.onclick = function () { var nx = randomSeed(), fresh = previewCell(nx); cell.replaceWith(fresh); if (cur && cur.seed === seed && cur.id === null) pick(nx); else if (cur) fresh.querySelector('.cvr').classList.toggle('shown', cur.seed === nx); };
     ac.appendChild(an); cell.appendChild(ac); return cell;
   }
-  function previews() { var g = $('#pgrid'); g.innerHTML = ''; for (var i = 0; i < 10; i++) g.appendChild(previewCell(randomSeed())); }
+  function previews() { var g = $('#pgrid'); g.innerHTML = ''; for (var i = 0; i < 5; i++) g.appendChild(previewCell(randomSeed())); }
   previews(); select($('#pgrid .cell').dataset.seed); // the page opens on a book, never on an empty panel
   function mintedGallery(s) {
     var n = Number(s.minted); if (!n) { $('#minted').hidden = true; return; }
