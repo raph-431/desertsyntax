@@ -86,7 +86,7 @@
     .cvr:focus-visible { outline: none; }
     .cvr small { font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
     .cvr small b { font-weight: 400; color: var(--ink); }
-    .cvr.cur .im { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink); }
+    .cvr.shown .im { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink); }
     .cell { display: flex; flex-direction: column; gap: 0.4rem; }
     .cell .ac { display: flex; gap: 0.9rem; }
     .cell .ac button { font: inherit; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; cursor: pointer; }
@@ -320,7 +320,7 @@
       $('#e-link').textContent = location.host + location.pathname + '?token=' + cur.id;
       if (cur.hash) { var x = $('#e-tx'); x.textContent = short(cur.hash); x.href = CONFIG.explorer + '/tx/' + cur.hash; }
     }
-    document.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('cur', c.dataset.seed === seed); });
+    document.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === seed); });
     try { history.replaceState(null, '', minted ? location.pathname + '?token=' + cur.id : location.pathname); } catch (e) {}
     status();
   }
@@ -416,7 +416,7 @@
     cell.appendChild(coverButton(seed, 'edition ' + ed.id, function () { pick(seed); }));
     var ac = document.createElement('div'); ac.className = 'ac';
     var an = document.createElement('button'); an.type = 'button'; an.textContent = 'Another'; an.title = 'Replace this book with one from a new seed';
-    an.onclick = function () { var nx = randomSeed(), fresh = previewCell(nx); cell.replaceWith(fresh); if (cur && cur.seed === seed && cur.id === null) pick(nx); else if (cur) fresh.querySelector('.cvr').classList.toggle('cur', cur.seed === nx); };
+    an.onclick = function () { var nx = randomSeed(), fresh = previewCell(nx); cell.replaceWith(fresh); if (cur && cur.seed === seed && cur.id === null) pick(nx); else if (cur) fresh.querySelector('.cvr').classList.toggle('shown', cur.seed === nx); };
     ac.appendChild(an); cell.appendChild(ac); return cell;
   }
   function previews() { var g = $('#pgrid'); g.innerHTML = ''; for (var i = 0; i < 10; i++) g.appendChild(previewCell(randomSeed())); }
@@ -429,7 +429,7 @@
       rows.filter(Boolean).reverse().forEach(function (r) {
         var w = document.createElement('div'); w.className = 'cell'; w.appendChild(coverButton(r.seed, '#' + r.id, function () { pick(r.seed, BigInt(r.id)); })); g.appendChild(w);
       });
-      if (cur) document.querySelectorAll('#mgrid .cvr').forEach(function (c) { c.classList.toggle('cur', c.dataset.seed === cur.seed); });
+      if (cur) document.querySelectorAll('#mgrid .cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === cur.seed); });
       $('#mcount').textContent = n + ' minted' + (n > 24 ? ' \u00b7 last 24 shown' : ''); $('#minted').hidden = false;
     });
   }
