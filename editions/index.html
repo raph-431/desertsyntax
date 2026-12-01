@@ -63,7 +63,6 @@
     .ed .cv { border: 1px solid var(--pink); background: var(--ground); cursor: pointer; }
     .ed .cv svg { display: block; width: 100%; height: auto; }
     .ed .etx { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
-    .ed .etx .body { font-size: 0.78rem; }
     .ed .tracked b { font-weight: 400; color: var(--pink); }
     .ed dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.72rem; line-height: 1.5; }
     .ed dt { color: var(--muted); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; padding-top: 0.2em; }
@@ -167,7 +166,6 @@
       <div class="cv" id="e-cover" title="Read this edition"></div>
       <div class="etx">
         <span class="tracked" id="e-label"></span>
-        <p class="body" id="e-settings"></p>
         <dl>
           <dt>Seed</dt><dd id="e-seed"></dd>
           <dt id="t-token" hidden>Token</dt><dd id="d-token" hidden><a id="e-token" target="_blank" rel="noopener"></a></dd>
@@ -296,7 +294,6 @@
     var ed = cur.ed, minted = cur.id !== null;
     $('#e-cover').innerHTML = DS.coverSVG(ed); $('#mintbtn').hidden = minted;
     $('#e-label').innerHTML = minted ? 'Edition <b>#' + cur.id + '</b> \u00b7 ' + ed.id + (cur.mine ? ' \u00b7 yours' : '') : 'Edition ' + ed.id + ' \u00b7 not minted';
-    $('#e-settings').textContent = settings(ed) + '.';
     $('#e-seed').textContent = seed;
     ['token', 'link'].forEach(function (k) { $('#t-' + k).hidden = $('#d-' + k).hidden = !minted; });
     $('#t-tx').hidden = $('#d-tx').hidden = !cur.hash;
@@ -388,7 +385,6 @@
       return word(r, 0);
     });
   }
-  function settings(ed) { return [ed.pal.n, ed.type.n, ed.fmt.n, ed.grammar.join(' + '), 'motif ' + ed.motif, (DC.COMPS[ed.comp].src || ed.comp).toLowerCase(), '\u201c' + ed.word + '\u201d'].join(' \u00b7 '); }
   // ---- the rows of covers: ten candidates from random seeds, and the minted editions from chain; a cover only selects ----
   function randomSeed() { var a = new Uint8Array(32); crypto.getRandomValues(a); return '0x' + Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
   function coverButton(seed, label, onclick) {
