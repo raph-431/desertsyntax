@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Desert Syntax · Editions</title>
+  <title>Desert Syntax · Generative Editions</title>
   <meta name="description" content="Desert Syntax Editions — one text, a different book per seed. 31 chapters written in Marfa, Texas, on October 24, 2026.">
   <meta name="robots" content="noindex">
   <!-- the page lives at /editions/; Vercel also serves it at /editions (no slash), where relative paths would miss -->
@@ -158,13 +158,12 @@
 
 <main>
   <header class="masthead">
-    <h1>Desert Syntax <b>·</b> Editions</h1>
+    <h1>Desert Syntax <b>·</b> Generative Editions</h1>
     <span class="tracked" id="netline">Test · Base Sepolia</span>
   </header>
 
   <section>
     <p class="body">One text, a different book per seed. The 31 chapters written in Marfa, Texas, on October 24, 2026 are set again for every edition: the seed drawn at mint chooses the palette, the type, the format, the cover and the grammar of every page, and the book is assembled on chain from that seed alone.</p>
-    <p class="body">Each edition is an ERC-721 token whose image is its cover and whose live view is the book, readable page by page.</p>
   </section>
 
   <section class="card" id="edition">
@@ -187,8 +186,8 @@
         </dl>
         <div class="acts">
           <button type="button" class="b" id="read">Read</button>
-          <button type="button" class="b hot" id="mintbtn" disabled>Mint this edition</button>
-          <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy</button>
+          <button type="button" class="b hot" id="mintbtn" disabled>Mint this edition (free)</button>
+          <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button>
           <span class="tracked" id="acct"></span>
         </div>
         <p class="msg" id="msg">Reading the contract…</p>
@@ -217,7 +216,7 @@
   <div id="hud">
     <div class="hl"><button type="button" id="back">&larr; Back</button><span id="rtitle"></span></div>
     <div class="hc"><button type="button" id="prev" aria-label="Previous page">&larr;</button><span id="pos"></span><button type="button" id="next" aria-label="Next page">&rarr;</button><button type="button" id="all" aria-pressed="false">All pages</button></div>
-    <div class="hr"><button type="button" id="printorder" title="A pocket paperback of this edition, printed on demand">Order a printed copy</button><button type="button" id="mintthis" hidden>Mint this edition</button></div>
+    <div class="hr"><button type="button" id="printorder" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button><button type="button" id="mintthis" hidden>Mint this edition (free)</button></div>
   </div>
 </div>
 
