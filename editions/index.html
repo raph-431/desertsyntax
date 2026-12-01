@@ -63,43 +63,36 @@
     button.b.hot { border-color: var(--pink); }
     .msg { font-size: 0.75rem; line-height: 1.7; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
     .msg.err { color: var(--pink); }
-    .result { display: grid; grid-template-columns: minmax(0, 11rem) 1fr; gap: 1.2rem; align-items: start; }
-    .result .cv { border: 1px solid var(--rule); background: var(--ground); cursor: pointer; }
-    .result .cv svg { display: block; width: 100%; height: auto; }
-    .result dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.75rem; line-height: 1.5; }
-    .result dt { color: var(--muted); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; padding-top: 0.2em; }
-    .result dd { overflow-wrap: anywhere; }
-    .result .acts { grid-column: 1 / -1; }
-    .pick { display: grid; grid-template-columns: minmax(0, 7rem) 1fr; gap: 1.2rem; align-items: center; }
-    .pick .cv { border: 1px solid var(--pink); background: var(--ground); cursor: pointer; }
-    .pick .cv svg { display: block; width: 100%; height: auto; }
-    .pick .cv[hidden] + .ptx { grid-column: 1 / -1; }
-    .pick .ptx { display: flex; flex-direction: column; gap: 0.4rem; }
-    .pick .ptx .body { font-size: 0.78rem; }
-    .pick .ptx a { font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; align-self: flex-start; cursor: pointer; }
+    .ed { display: grid; grid-template-columns: minmax(0, 11rem) 1fr; gap: 1.4rem; align-items: start; }
+    .ed .cv { border: 1px solid var(--pink); background: var(--ground); cursor: pointer; }
+    .ed .cv svg { display: block; width: 100%; height: auto; }
+    .ed .etx { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+    .ed .etx .body { font-size: 0.78rem; }
+    .ed .tracked b { font-weight: 400; color: var(--pink); }
+    .ed dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.72rem; line-height: 1.5; }
+    .ed dt { color: var(--muted); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; padding-top: 0.2em; }
+    .ed dd { overflow-wrap: anywhere; }
+    .ed dd button { font: inherit; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; margin-left: 0.6rem; cursor: pointer; }
+    .ed dd button:hover, .ed dd button:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
 
     /* ---- the previews and the minted editions: covers ---- */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1rem; }
     #pgrid { grid-template-columns: repeat(5, 1fr); }
     @media (max-width: 700px) { #pgrid { grid-template-columns: repeat(2, 1fr); } }
-    .cvr { display: flex; flex-direction: column; gap: 0.45rem; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; }
+    .cvr { display: flex; flex-direction: column; gap: 0.45rem; width: 100%; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; }
     .cvr .im { position: relative; aspect-ratio: 3 / 4; border: 1px solid var(--rule); background: var(--ground); overflow: hidden; }
     .cvr .im svg { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 0.8rem); max-height: calc(100% - 0.8rem); box-shadow: 0 1px 2px var(--shadow); }
     .cvr:hover .im, .cvr:focus-visible .im { border-color: var(--ink); }
     .cvr:focus-visible { outline: none; }
     .cvr small { font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
     .cvr small b { font-weight: 400; color: var(--ink); }
-    .cvr.chosen .im { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink); }
-    .cvr.chosen small b::after { content: " · chosen"; color: var(--pink); }
+    .cvr.cur .im { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink); }
     .cell { display: flex; flex-direction: column; gap: 0.4rem; }
     .cell .ac { display: flex; gap: 0.9rem; }
     .cell .ac button { font: inherit; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; cursor: pointer; }
     .cell .ac button:hover, .cell .ac button:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
-    .cell .ac button.pk { color: var(--pink); border-bottom-color: var(--pink); }
     .sec .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
     .sec .head h2 { margin: 0; }
-    .sec .head button { font: inherit; font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; padding: 0 0 1px; }
-    .sec .head button:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
     .colophon { margin-top: 2rem; text-align: center; color: var(--muted); }
     .colophon .cl { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; line-height: 2; }
@@ -124,8 +117,8 @@
     #hud #pos { opacity: .75; min-width: 12ch; text-align: center; }
     #hud #all[aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
     #rtitle { opacity: .6; }
-    #hud #pdf { opacity: 1; border: 1px solid currentColor; padding: 6px 12px; margin-right: 8px; }
-    /* Download PDF: the browser's print engine, one book page per sheet (the @page size is set per edition by the script) */
+    #hud #printorder { opacity: 1; border: 1px solid currentColor; padding: 6px 12px; margin-right: 8px; }
+    /* PDF (printBook, not offered on the page for now): the browser's print engine, one book page per sheet (the @page size is set per edition by the script) */
     @media print {
       html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; height: auto !important; }
       body > *:not(#reader) { display: none !important; }
@@ -144,11 +137,11 @@
     @media (max-width: 700px) {
       :root { --col: calc(100vw - 2rem); }
       .masthead { margin-top: 3.5rem; }
-      .result { grid-template-columns: 1fr; }
-      .result .cv { max-width: 11rem; }
+      .ed { grid-template-columns: 1fr; }
+      .ed .cv { max-width: 11rem; }
       #hud { font-size: 9px; padding: 0 6px; }
       #hud .hc { gap: 6px; }
-      #hud #back, #hud #mintthis, #hud #pdf { padding: 5px 7px; }
+      #hud #back, #hud #mintthis, #hud #printorder { padding: 5px 7px; }
       #rtitle, #hud #all { display: none; }
     }
   </style>
@@ -174,48 +167,43 @@
     <p class="body">Each edition is an ERC-721 token whose image is its cover and whose live view is the book, readable page by page.</p>
   </section>
 
-  <section class="card" id="mint">
-    <h2>Mint</h2>
+  <section class="card" id="edition">
     <div class="nums">
       <span><b id="n-minted">—</b><i>minted</i></span>
       <span><b id="n-cap">—</b><i>of</i></span>
       <span><b>free</b><i>price</i></span>
       <span><b id="n-state">—</b><i>sale</i></span>
     </div>
-    <div class="pick" id="pick">
-      <div class="cv" id="p-cover" hidden title="Read this edition"></div>
-      <div class="ptx">
-        <span class="tracked" id="p-label">No edition chosen</span>
-        <p class="body" id="p-text">Choose one of the ten editions below. Its seed becomes your token's seed: the book you see is the book you mint.</p>
+    <div class="ed">
+      <div class="cv" id="e-cover" title="Read this edition"></div>
+      <div class="etx">
+        <span class="tracked" id="e-label"></span>
+        <p class="body" id="e-settings"></p>
+        <dl>
+          <dt>Seed</dt><dd id="e-seed"></dd>
+          <dt id="t-token" hidden>Token</dt><dd id="d-token" hidden><a id="e-token" target="_blank" rel="noopener"></a></dd>
+          <dt id="t-tx" hidden>Transaction</dt><dd id="d-tx" hidden><a id="e-tx" target="_blank" rel="noopener"></a></dd>
+          <dt id="t-link" hidden>Link</dt><dd id="d-link" hidden><span id="e-link"></span><button type="button" id="e-copy">copy</button></dd>
+        </dl>
+        <div class="acts">
+          <button type="button" class="b" id="read">Read</button>
+          <button type="button" class="b hot" id="mintbtn" disabled>Mint this edition</button>
+          <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy</button>
+          <span class="tracked" id="acct"></span>
+        </div>
+        <p class="msg" id="msg">Reading the contract…</p>
       </div>
-    </div>
-    <div class="acts">
-      <button type="button" class="b" id="connect">Connect wallet</button>
-      <button type="button" class="b hot" id="mintbtn" disabled>Mint the chosen edition</button>
-      <span class="tracked" id="acct"></span>
-    </div>
-    <p class="msg" id="msg">Reading the contract…</p>
-    <div class="result" id="result" hidden>
-      <div class="cv" id="r-cover" title="Read this edition"></div>
-      <dl>
-        <dt>Edition</dt><dd id="r-id"></dd>
-        <dt>Seed</dt><dd id="r-seed"></dd>
-        <dt>Settings</dt><dd id="r-settings"></dd>
-        <dt>Token</dt><dd><a id="r-token" target="_blank" rel="noopener"></a></dd>
-        <dt>Transaction</dt><dd><a id="r-tx" target="_blank" rel="noopener"></a></dd>
-      </dl>
-      <div class="acts"><button type="button" class="b" id="r-read">Read this edition</button><button type="button" class="b" id="r-pdf" title="Opens the reader and the print dialog: choose Save as PDF">Download PDF</button><button type="button" class="b" id="r-print" title="A pocket paperback of this edition, printed on demand">Order a printed copy</button></div>
     </div>
   </section>
 
   <section class="sec" id="previews">
-    <div class="head"><h2>Ten possible editions</h2><button type="button" id="more">Ten more</button></div>
-    <p class="body" style="margin-bottom:1rem">Ten books from ten random seeds. Choose one to mint it, or read it first. Ten more draws ten new seeds and these ten are gone.</p>
+    <div class="head"><h2>Choose from these ten</h2></div>
+    <p class="body" style="margin-bottom:1rem">Ten books from ten random seeds. Click one to see it above, then read it or mint it: its seed becomes your token's seed, and the book you read is the book you mint. <i>Another</i> replaces one book with one from a new seed.</p>
     <div class="grid" id="pgrid"></div>
   </section>
 
   <section class="sec" id="minted" hidden>
-    <div class="head"><h2>Minted editions</h2><span class="tracked" id="mcount"></span></div>
+    <div class="head"><h2>Already minted</h2><span class="tracked" id="mcount"></span></div>
     <div class="grid" id="mgrid"></div>
   </section>
 
@@ -227,9 +215,9 @@
 <div id="reader" hidden>
   <div id="stage" data-view="read"><div id="bk"></div></div>
   <div id="hud">
-    <div class="hl"><button type="button" id="back">&larr; Back to the editions</button><span id="rtitle"></span></div>
+    <div class="hl"><button type="button" id="back">&larr; Back</button><span id="rtitle"></span></div>
     <div class="hc"><button type="button" id="prev" aria-label="Previous page">&larr;</button><span id="pos"></span><button type="button" id="next" aria-label="Next page">&rarr;</button><button type="button" id="all" aria-pressed="false">All pages</button></div>
-    <div class="hr"><button type="button" id="pdf" hidden title="Opens the print dialog: choose Save as PDF">Download PDF</button><button type="button" id="printorder" hidden title="A pocket paperback of this edition, printed on demand">Order a printed copy</button><button type="button" id="mintthis" hidden>Choose this edition</button></div>
+    <div class="hr"><button type="button" id="printorder" title="A pocket paperback of this edition, printed on demand">Order a printed copy</button><button type="button" id="mintthis" hidden>Mint this edition</button></div>
   </div>
 </div>
 
@@ -262,6 +250,7 @@
 
   var B = window.__BOOK, DS = window.DSBook, DC = window.DSCovers, DV = window.DesertVignettes;
   var $ = function (s) { return document.querySelector(s); };
+  var DEEP = /[?&]token=(\d+)/.exec(location.search); // read now: selecting an edition rewrites the URL
 
   // ---- theme (same key as the main page) ----
   var toggle = $('.theme-toggle');
@@ -301,43 +290,54 @@
   function paintSale(s) {
     $('#n-minted').textContent = s.minted.toString(); $('#n-cap').textContent = s.cap.toString();
     $('#n-state').textContent = s.open ? 'open' : 'closed';
-    if (!s.open) say('The sale is ' + why(s) + '.');
-    else if (!account) say('Connect a wallet on ' + CONFIG.chainName + ' to mint.');
-    else if (!chosen) say('Choose an edition below.');
-    else say('Ready. Mint: the wallet asks you to confirm one transaction on ' + CONFIG.chainName + '.');
-    $('#mintbtn').disabled = !(s.open && account && chosen);
+    status();
   }
   function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
-
-  // ---- the chosen edition ----
-  var chosen = null;
-  function choose(seed) {
-    chosen = seed;
-    document.querySelectorAll('#pgrid .cvr').forEach(function (c) { c.classList.toggle('chosen', c.dataset.seed === seed); });
-    document.querySelectorAll('#pgrid .ac .pk').forEach(function (b) { b.classList.remove('pk'); });
-    var cell = document.querySelector('#pgrid .cell[data-seed="' + seed + '"] .ac button:last-child'); if (cell) cell.classList.add('pk');
-    var ed = DS.edition(seed, B);
-    $('#p-cover').innerHTML = DS.coverSVG(ed); $('#p-cover').hidden = false; $('#p-cover').onclick = function () { openReader(seed, 'edition ' + ed.id, true); };
-    $('#p-label').textContent = 'Chosen · edition ' + ed.id;
-    $('#p-text').innerHTML = ''; $('#p-text').appendChild(document.createTextNode(settings(ed) + '. '));
-    var a = document.createElement('a'); a.textContent = 'read it'; a.onclick = function () { openReader(seed, 'edition ' + ed.id, true); }; $('#p-text').appendChild(a);
-    if (sale) paintSale(sale);
-    $('#mint').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  // the message under the actions, from the state of the sale and of the edition shown
+  function status() {
+    if (!sale || !cur) return;
+    var minted = cur.id !== null;
+    $('#mintbtn').disabled = !sale.open;
+    if (minted) say(cur.hash ? 'Minted: edition #' + cur.id + ' is yours.' : 'Edition #' + cur.id + ' is minted. Choose one of the ten below to mint your own.');
+    else if (!sale.open) say('The sale is ' + why(sale) + '.');
+    else if (!account) say('Mint: the wallet connects to ' + CONFIG.chainName + ', then asks you to confirm one free transaction.');
+    else say('Ready. Mint: the wallet asks you to confirm one free transaction on ' + CONFIG.chainName + '.');
   }
-  function unchoose() {
-    chosen = null; $('#p-cover').hidden = true; $('#p-label').textContent = 'No edition chosen';
-    $('#p-text').textContent = 'Choose one of the ten editions below. Its seed becomes your token\'s seed: the book you see is the book you mint.';
-    document.querySelectorAll('#pgrid .cvr.chosen').forEach(function (c) { c.classList.remove('chosen'); });
-    if (sale) paintSale(sale);
+
+  // ---- the edition shown: one at a time, in the panel; the rows of covers only select it ----
+  var cur = null; // { seed, ed, id: BigInt | null (not minted), hash: the mint transaction when minted here, mine }
+  function select(seed, id, hash, mine) {
+    cur = { seed: seed, ed: DS.edition(seed, B), id: id === undefined ? null : id, hash: hash || null, mine: !!mine };
+    var ed = cur.ed, minted = cur.id !== null;
+    $('#e-cover').innerHTML = DS.coverSVG(ed); $('#mintbtn').hidden = minted;
+    $('#e-label').innerHTML = minted ? 'Edition <b>#' + cur.id + '</b> \u00b7 ' + ed.id + (cur.mine ? ' \u00b7 yours' : '') : 'Edition ' + ed.id + ' \u00b7 not minted';
+    $('#e-settings').textContent = settings(ed) + '.';
+    $('#e-seed').textContent = seed;
+    ['token', 'link'].forEach(function (k) { $('#t-' + k).hidden = $('#d-' + k).hidden = !minted; });
+    $('#t-tx').hidden = $('#d-tx').hidden = !cur.hash;
+    if (minted) {
+      var t = $('#e-token'); t.textContent = short(CONFIG.token) + ' #' + cur.id; t.href = CONFIG.explorer + '/nft/' + CONFIG.token + '/' + cur.id;
+      $('#e-link').textContent = location.host + location.pathname + '?token=' + cur.id;
+      if (cur.hash) { var x = $('#e-tx'); x.textContent = short(cur.hash); x.href = CONFIG.explorer + '/tx/' + cur.hash; }
+    }
+    document.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('cur', c.dataset.seed === seed); });
+    try { history.replaceState(null, '', minted ? location.pathname + '?token=' + cur.id : location.pathname); } catch (e) {}
+    status();
+  }
+  function printUrl() { return '/print/?' + (cur.id === null ? 'seed=' + cur.seed : 'token=' + cur.id); }
+  // a click on a cover: select it, and bring the panel back only when it has scrolled out of sight
+  function pick(seed, id, mine) {
+    select(seed, id, null, mine);
+    var r = $('#edition').getBoundingClientRect(); if (r.bottom < 0) $('#edition').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // ---- wallet (EIP-1193) ----
   var account = null, eth_ = window.ethereum;
   function connect() {
-    if (!eth_) { say('No wallet found in this browser. Install MetaMask, Coinbase Wallet or Rabby, then reload.', true); return; }
+    if (!eth_) { say('No wallet found in this browser. Install MetaMask, Coinbase Wallet or Rabby, then reload.', true); return Promise.reject(); }
     say('Waiting for the wallet…');
-    eth_.request({ method: 'eth_requestAccounts' }).then(function (acc) {
-      account = acc[0]; $('#acct').textContent = short(account); $('#connect').textContent = 'Connected';
+    return eth_.request({ method: 'eth_requestAccounts' }).then(function (acc) {
+      account = acc[0]; $('#acct').textContent = short(account);
       return eth_.request({ method: 'eth_chainId' });
     }).then(function (id) {
       if (parseInt(id, 16) === CONFIG.chainId) return;
@@ -347,21 +347,22 @@
         }
         throw e;
       });
-    }).then(function () { if (sale) paintSale(sale); else say('Connected.'); })
-      .catch(function (e) { say('Wallet: ' + (e && e.message || e), true); });
+    }).catch(function (e) { say('Wallet: ' + (e && e.message || e), true); throw e; });
   }
   if (eth_ && eth_.on) {
-    eth_.on('accountsChanged', function (acc) { account = acc[0] || null; $('#acct').textContent = account ? short(account) : ''; $('#connect').textContent = account ? 'Connected' : 'Connect wallet'; if (sale) paintSale(sale); });
-    eth_.on('chainChanged', function () { if (sale) paintSale(sale); });
+    eth_.on('accountsChanged', function (acc) { account = acc[0] || null; $('#acct').textContent = account ? short(account) : ''; status(); });
+    eth_.on('chainChanged', status);
   }
 
   // ---- mint: EditionMinter.mint(seed), free; the contract hands that seed to the token ----
+  var minting = false;
   function mint() {
-    if (!sale || !sale.open || !account || !chosen) return;
-    var seed = chosen;
+    if (minting || !sale || !sale.open || !cur || cur.id !== null) return;
+    if (!account) { connect().then(mint, function () {}); return; }
+    var seed = cur.seed; minting = true;
     $('#mintbtn').disabled = true; say('Checking the seed is still free…');
     call(CONFIG.minter, SEL.available + pad(seed)).then(function (r) {
-      if (big(r) === 0n) throw new Error('that edition was minted by someone else a moment ago; choose another');
+      if (big(r) === 0n) throw new Error('this edition was minted by someone else a moment ago; choose another');
       return eth_.request({ method: 'eth_chainId' });
     }).then(function (id) {
       if (parseInt(id, 16) !== CONFIG.chainId) throw new Error('the wallet is on another network; switch to ' + CONFIG.chainName);
@@ -370,7 +371,8 @@
     }).then(function (hash) {
       say('Sent. Waiting for the block… ' + hash);
       return waitReceipt(hash).then(function (rc) { return afterMint(hash, rc, seed); });
-    }).catch(function (e) { say('Mint: ' + (e && e.message || e), true); }).then(function () { readSale().then(function (s) { paintSale(s); mintedGallery(s); }); });
+    }).then(function () { minting = false; }, function (e) { minting = false; status(); say('Mint: ' + (e && e.message || e), true); })
+      .then(function () { readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function () {}); });
   }
   function waitReceipt(hash) {
     return new Promise(function (res, rej) {
@@ -388,10 +390,11 @@
     var id = big(log.topics[3]);
     return seedOf(id).then(function (onchain) {
       var same = onchain.toLowerCase() === seed.toLowerCase();
-      showResult(id, onchain, hash, same);
-      var cell = document.querySelector('#pgrid .cell[data-seed="' + seed + '"]'); if (cell) { cell.querySelector('.ac').innerHTML = '<span class="tracked" style="color:var(--pink)">yours · #' + id + '</span>'; cell.querySelector('.cvr').classList.remove('chosen'); cell.querySelector('.cvr').onclick = function () { openReader(onchain, 'edition #' + id, false, true, id); }; }
-      chosen = null; $('#p-cover').hidden = true; $('#p-label').textContent = 'Minted'; $('#p-text').textContent = 'Edition #' + id + ' is yours. Choose another to mint again.';
-      say('Minted edition #' + id + (same ? ', with the seed you chose.' : '. The seed on chain differs from the one chosen: the contract drew its own.'), !same);
+      // the candidate's tile becomes a minted one (the row of minted editions is refreshed right after)
+      var cell = document.querySelector('#pgrid .cell[data-seed="' + seed + '"]');
+      if (cell) { cell.querySelector('.ac').innerHTML = '<span class="tracked" style="color:var(--pink)">yours \u00b7 #' + id + '</span>'; cell.querySelector('.cvr small b').textContent = '#' + id; cell.querySelector('.cvr').onclick = function () { pick(onchain, id, true); }; }
+      if (cur && cur.seed === seed) select(onchain, id, hash, true);
+      if (!same) say('Minted edition #' + id + '. The seed on chain differs from the one chosen: the contract drew its own.', true);
     });
   }
   function seedOf(id) {
@@ -401,19 +404,7 @@
     });
   }
   function settings(ed) { return [ed.pal.n, ed.type.n, ed.fmt.n, ed.grammar.join(' + '), 'motif ' + ed.motif, (DC.COMPS[ed.comp].src || ed.comp).toLowerCase(), '\u201c' + ed.word + '\u201d'].join(' \u00b7 '); }
-  function showResult(id, seed, hash) {
-    var ed = DS.edition(seed, B);
-    $('#r-cover').innerHTML = DS.coverSVG(ed); $('#r-cover').onclick = function () { openReader(seed, 'edition #' + id, false, true, id); };
-    $('#r-id').textContent = '#' + id + ' \u00b7 ' + ed.id; $('#r-seed').textContent = seed; $('#r-settings').textContent = settings(ed);
-    var t = $('#r-token'); t.textContent = short(CONFIG.token) + ' #' + id; t.href = CONFIG.explorer + '/nft/' + CONFIG.token + '/' + id;
-    var x = $('#r-tx'); x.textContent = short(hash); x.href = CONFIG.explorer + '/tx/' + hash;
-    $('#r-read').onclick = function () { openReader(seed, 'edition #' + id, false, true, id); };
-    $('#r-pdf').onclick = function () { openReader(seed, 'edition #' + id, false, true, id); var w = setInterval(function () { if (ready) { clearInterval(w); printBook(); } }, 100); };
-    $('#r-print').onclick = function () { location.href = '/print/?token=' + id; };
-    $('#result').hidden = false; $('#result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  // ---- covers: previews from random seeds (choose or read), and the minted editions from chain ----
+  // ---- the rows of covers: ten candidates from random seeds, and the minted editions from chain; a cover only selects ----
   function randomSeed() { var a = new Uint8Array(32); crypto.getRandomValues(a); return '0x' + Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
   function coverButton(seed, label, onclick) {
     var ed = DS.edition(seed, B), b = document.createElement('button'); b.type = 'button'; b.className = 'cvr'; b.dataset.seed = seed;
@@ -422,24 +413,23 @@
   }
   function previewCell(seed) {
     var ed = DS.edition(seed, B), cell = document.createElement('div'); cell.className = 'cell'; cell.dataset.seed = seed;
-    cell.appendChild(coverButton(seed, 'edition ' + ed.id, function () { choose(seed); }));
+    cell.appendChild(coverButton(seed, 'edition ' + ed.id, function () { pick(seed); }));
     var ac = document.createElement('div'); ac.className = 'ac';
-    var rd = document.createElement('button'); rd.type = 'button'; rd.textContent = 'Read'; rd.onclick = function () { openReader(seed, 'edition ' + ed.id, true); };
-    var ch = document.createElement('button'); ch.type = 'button'; ch.textContent = 'Choose'; ch.onclick = function () { choose(seed); };
-    ac.appendChild(rd); ac.appendChild(ch); cell.appendChild(ac); return cell;
+    var an = document.createElement('button'); an.type = 'button'; an.textContent = 'Another'; an.title = 'Replace this book with one from a new seed';
+    an.onclick = function () { var nx = randomSeed(), fresh = previewCell(nx); cell.replaceWith(fresh); if (cur && cur.seed === seed && cur.id === null) pick(nx); else if (cur) fresh.querySelector('.cvr').classList.toggle('cur', cur.seed === nx); };
+    ac.appendChild(an); cell.appendChild(ac); return cell;
   }
-  function previews() { var g = $('#pgrid'); g.innerHTML = ''; for (var i = 0; i < 10; i++) g.appendChild(previewCell(randomSeed())); unchoose(); }
-  $('#more').onclick = previews; previews();
+  function previews() { var g = $('#pgrid'); g.innerHTML = ''; for (var i = 0; i < 10; i++) g.appendChild(previewCell(randomSeed())); }
+  previews(); select($('#pgrid .cell').dataset.seed); // the page opens on a book, never on an empty panel
   function mintedGallery(s) {
     var n = Number(s.minted); if (!n) { $('#minted').hidden = true; return; }
     var ids = []; for (var i = Math.max(0, n - 24); i < n; i++) ids.push(i);
     Promise.all(ids.map(function (id) { return seedOf(BigInt(id)).then(function (seed) { return { id: id, seed: seed }; }, function () { return null; }); })).then(function (rows) {
       var g = $('#mgrid'); g.innerHTML = '';
       rows.filter(Boolean).reverse().forEach(function (r) {
-        var b = coverButton(r.seed, '#' + r.id, function () { openReader(r.seed, 'edition #' + r.id, false, true, r.id); });
-        var a = document.createElement('a'); a.href = CONFIG.explorer + '/nft/' + CONFIG.token + '/' + r.id; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'explorer'; a.style.cssText = 'font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;align-self:flex-start';
-        var w = document.createElement('div'); w.className = 'cell'; w.appendChild(b); w.appendChild(a); g.appendChild(w);
+        var w = document.createElement('div'); w.className = 'cell'; w.appendChild(coverButton(r.seed, '#' + r.id, function () { pick(r.seed, BigInt(r.id)); })); g.appendChild(w);
       });
+      if (cur) document.querySelectorAll('#mgrid .cvr').forEach(function (c) { c.classList.toggle('cur', c.dataset.seed === cur.seed); });
       $('#mcount').textContent = n + ' minted' + (n > 24 ? ' \u00b7 last 24 shown' : ''); $('#minted').hidden = false;
     });
   }
@@ -472,18 +462,18 @@
   function go(i) { idx = Math.max(0, Math.min(pgs.length - 1, i)); if (view !== 'read') { view = 'read'; stage.dataset.view = view; } layout(); }
   function step(d) { if (two()) { var s = spreadStart(idx); go(d > 0 ? (s === 0 ? 1 : s + 2) : (s <= 1 ? 0 : s - 2)); } else go(idx + d); }
   function toggleView() { view = view === 'read' ? 'sheet' : 'read'; stage.dataset.view = view; if (view === 'sheet') stage.scrollTop = 0; layout(); }
-  var readerSeed = null, readerTitle = '';
-  function openReader(seed, title, choosable, printable, tokenId) {
-    readerSeed = seed; readerTitle = title; $('#mintthis').hidden = !choosable; $('#pdf').hidden = !printable;
-    $('#printorder').hidden = false; $('#printorder').onclick = function () { location.href = '/print/?' + (tokenId === undefined ? 'seed=' + seed : 'token=' + tokenId); };
-    try { history.replaceState(null, '', tokenId === undefined ? location.pathname : location.pathname + '?token=' + tokenId); } catch (e) {}
-    ed = DS.edition(seed, B); ready = false; idx = 0; view = 'read'; stage.dataset.view = 'read'; bk.innerHTML = ''; pgs = [];
+  var readerTitle = '';
+  function openReader() {
+    if (!cur) return;
+    readerTitle = cur.id === null ? 'edition ' + cur.ed.id : 'edition #' + cur.id;
+    $('#mintthis').hidden = cur.id !== null || !(sale && sale.open);
+    ed = cur.ed; ready = false; idx = 0; view = 'read'; stage.dataset.view = 'read'; bk.innerHTML = ''; pgs = [];
     reader.style.setProperty('--tbl', 'color-mix(in srgb,' + ed.pal.bg + ' 58%,' + ed.pal.ink + ')'); reader.style.setProperty('--hud', ed.pal.bg);
-    $('#rtitle').textContent = title + ' · ' + ed.id + (tokenId === undefined ? '' : ' · ' + location.host + location.pathname + '?token=' + tokenId); $('#pos').textContent = '…';
+    $('#rtitle').textContent = readerTitle + (cur.id === null ? '' : ' \u00b7 ' + ed.id); $('#pos').textContent = '…';
     reader.hidden = false; document.body.style.overflow = 'hidden';
     loadFonts().then(function () { DS.renderBook(bk, ed, B, DV); vars = bk.getAttribute('style') || ''; pgs = [].slice.call(bk.querySelectorAll('.pg')); ready = true; layout(); });
   }
-  function closeReader() { reader.hidden = true; document.body.style.overflow = ''; bk.innerHTML = ''; pgs = []; ready = false; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  function closeReader() { reader.hidden = true; document.body.style.overflow = ''; bk.innerHTML = ''; pgs = []; ready = false; }
   stage.addEventListener('click', function (ev) {
     var a = ev.target.closest('a.xl'); if (a) { ev.preventDefault(); var i = pgs.findIndex(function (p) { return p.id === a.getAttribute('href').slice(1); }); if (i >= 0) go(i); return; }
     if (view === 'sheet') { var pg = ev.target.closest('.pg'); if (pg) go(pgs.indexOf(pg)); return; }
@@ -497,8 +487,9 @@
     else if (e.key === 'Home') go(0); else if (e.key === 'End') go(pgs.length - 1); else if (e.key === 'a' || e.key === 'A') toggleView(); else return; e.preventDefault();
   });
   $('#prev').onclick = function () { step(-1); }; $('#next').onclick = function () { step(1); }; $('#all').onclick = toggleView; $('#back').onclick = closeReader;
-  $('#mintthis').onclick = function () { var sd = readerSeed; closeReader(); choose(sd); };
-  // PDF: every page shown, no transform (the print stylesheet), the sheet sized to the edition's page; the
+  $('#mintthis').onclick = function () { closeReader(); $('#edition').scrollIntoView({ block: 'nearest' }); mint(); };
+  $('#printorder').onclick = function () { location.href = printUrl(); };
+  // PDF (kept, not offered on the page for now, 2026-12-01; reachable as __ED.printBook()): every page shown, no transform (the print stylesheet), the sheet sized to the edition's page; the
   // print dialog's "Save as PDF" writes the file, named after the title
   var pageStyle = document.createElement('style'); document.head.appendChild(pageStyle);
   var titleBefore = document.title;
@@ -510,23 +501,24 @@
     setTimeout(function () { window.print(); }, 50);
   }
   addEventListener('afterprint', function () { document.title = titleBefore; if (!reader.hidden) layout(); });
-  $('#pdf').onclick = printBook;
   addEventListener('resize', layout);
 
   // ---- go ----
-  $('#connect').onclick = connect; $('#mintbtn').onclick = mint;
+  $('#mintbtn').onclick = mint; $('#read').onclick = openReader; $('#e-cover').onclick = openReader;
+  $('#printbtn').onclick = function () { location.href = printUrl(); };
+  $('#e-copy').onclick = function () { var u = location.origin + location.pathname + '?token=' + cur.id; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { say('Link copied.'); }, function () { say(u); }); };
   $('#c-contract').href = CONFIG.explorer + '/address/' + CONFIG.token; $('#c-contract').textContent = 'contract ' + short(CONFIG.token);
   $('#netline').textContent = (CONFIG.chainId === 8453 ? 'Base' : 'Test · ' + CONFIG.chainName) + ' · ' + short(CONFIG.token);
   readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function (e) { say('Could not read the contract: ' + e.message, true); });
-  // deep link: /editions/?token=N opens edition N's reader (the seed is read from the contract)
+  // deep link: /editions/?token=N shows edition N in the panel (the seed is read from the contract)
   (function () {
-    var q = /[?&]token=(\d+)/.exec(location.search); if (!q) return;
-    var id = BigInt(q[1]);
-    seedOf(id).then(function (seed) { openReader(seed, 'edition #' + id, false, true, id); })
+    if (!DEEP) return;
+    var id = BigInt(DEEP[1]);
+    seedOf(id).then(function (seed) { select(seed, id); })
       .catch(function (e) { say('Edition #' + id + ': ' + e.message, true); try { history.replaceState(null, '', location.pathname); } catch (x) {} });
   })();
   setInterval(function () { readSale().then(paintSale).catch(function () {}); }, 20000);
-  window.__ED = { config: CONFIG, readSale: readSale, openReader: openReader, choose: choose, state: function () { return { sale: sale, account: account, chosen: chosen }; } };
+  window.__ED = { config: CONFIG, readSale: readSale, select: select, openReader: openReader, printBook: printBook, state: function () { return { sale: sale, account: account, current: cur }; } };
 })();
 </script>
 </body>
