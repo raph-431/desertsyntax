@@ -63,7 +63,8 @@
     #pgrid { display: flex; flex-direction: column; gap: 0.6rem; }
     #pgrid .cell { gap: 0.25rem; }
     #pgrid .cvr { gap: 0; }
-    .ed { display: grid; grid-template-columns: minmax(0, 18rem) 1fr; gap: 1.4rem; align-items: start; }
+    .ed { display: grid; grid-template-columns: minmax(0, 18rem) 1fr; gap: 1.4rem; align-items: start; flex: 1; }
+    .ed .cv { align-self: center; }
     .ed .acts { flex-direction: column; align-items: stretch; gap: 0.4rem; margin-top: 0.3rem; }
     .ed .acts button.b { width: 100%; font-size: 0.62rem; letter-spacing: 0.18em; padding: 0.6rem 0.5rem; }
     .ed .cv { border: 1px solid var(--pink); background: var(--ground); cursor: pointer; }
