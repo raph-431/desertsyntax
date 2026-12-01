@@ -64,9 +64,8 @@
     #pgrid .cell { gap: 0.25rem; }
     #pgrid .cvr { gap: 0; }
     .ed { display: grid; grid-template-columns: minmax(0, 18rem) 1fr; gap: 1.4rem; align-items: start; }
-    .ed .lf { display: flex; flex-direction: column; gap: 0.7rem; }
-    .ed .lf .acts { flex-direction: column; align-items: stretch; gap: 0.4rem; }
-    .ed .lf button.b { width: 100%; font-size: 0.62rem; letter-spacing: 0.18em; padding: 0.6rem 0.5rem; }
+    .ed .acts { flex-direction: column; align-items: stretch; gap: 0.4rem; margin-top: 0.3rem; }
+    .ed .acts button.b { width: 100%; font-size: 0.62rem; letter-spacing: 0.18em; padding: 0.6rem 0.5rem; }
     .ed .cv { border: 1px solid var(--pink); background: var(--ground); cursor: pointer; }
     .ed .cv svg { display: block; width: 100%; height: auto; }
     .ed .etx { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
@@ -138,7 +137,7 @@
       :root { --col: calc(100vw - 2rem); }
       .masthead { margin-top: 3.5rem; }
       .ed { grid-template-columns: 1fr; }
-      .ed .lf { max-width: 18rem; }
+      .ed .cv { max-width: 18rem; }
       .pickr { grid-template-columns: 1fr; }
       .pickr .card { order: -1; }
       #pgrid { flex-direction: row; flex-wrap: wrap; }
@@ -174,14 +173,7 @@
     <div id="pgrid" aria-label="Five editions to choose from"></div>
     <div class="card">
     <div class="ed">
-      <div class="lf">
-        <div class="cv" id="e-cover" title="Read this edition"></div>
-        <div class="acts">
-          <button type="button" class="b" id="read">Read it</button>
-          <button type="button" class="b hot" id="mintbtn" disabled>Mint it (free)</button>
-          <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button>
-        </div>
-      </div>
+      <div class="cv" id="e-cover" title="Read this edition"></div>
       <div class="etx">
         <span class="tracked" id="e-label"></span>
         <dl>
@@ -196,6 +188,11 @@
           <dt id="t-tx" hidden>Transaction</dt><dd id="d-tx" hidden><a id="e-tx" target="_blank" rel="noopener"></a></dd>
           <dt id="t-link" hidden>Link</dt><dd id="d-link" hidden><span id="e-link"></span><button type="button" id="e-copy">copy</button></dd>
         </dl>
+        <div class="acts">
+          <button type="button" class="b" id="read">Read it</button>
+          <button type="button" class="b hot" id="mintbtn" disabled>Mint it (free)</button>
+          <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button>
+        </div>
         <p class="msg" id="msg">Reading the contract…</p>
         <span class="tracked" id="acct"></span>
       </div>
