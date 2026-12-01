@@ -138,8 +138,11 @@
     });
     ctx.save(); ctx.lineJoin='round';
     // cast shadow on the ground, composited once so overlaps don't darken
-    if(T.sun>.2){ const oc=(typeof OffscreenCanvas!=='undefined')?new OffscreenCanvas(W,H):Object.assign(document.createElement('canvas'),{width:W,height:H}), x2=oc.getContext('2d'); x2.fillStyle='#000';
-      for(const t of shadow){ x2.beginPath(); t.forEach((p,i)=>{ const k=Math.max(0,p[1])/Math.max(sunDir[1],.3); let gx=p[0]-sunDir[0]*k, gz=p[2]-sunDir[2]*k; const rr=Math.hypot(gx,gz); if(rr>3.6){ gx*=3.6/rr; gz*=3.6/rr; } const q=scr(proj([gx,0,gz])); i?x2.lineTo(q[0],q[1]):x2.moveTo(q[0],q[1]); }); x2.closePath(); x2.fill(); x2.lineWidth=.8; x2.strokeStyle='#000'; x2.stroke(); }
+    const shadowPath=(c,t)=>{ c.beginPath(); t.forEach((p,i)=>{ const k=Math.max(0,p[1])/Math.max(sunDir[1],.3); let gx=p[0]-sunDir[0]*k, gz=p[2]-sunDir[2]*k; const rr=Math.hypot(gx,gz); if(rr>3.6){ gx*=3.6/rr; gz*=3.6/rr; } const q=scr(proj([gx,0,gz])); i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }); c.closePath(); };
+    if(T.sun>.2 && o.flat){ // print: the shadow in one flat tone, no fade, so the drawing carries no transparency
+      ctx.fillStyle=ctx.strokeStyle=rgb(mix(paper,mix(ink,[0,0,0],.35),Math.min(.22,.08+T.sun*.2))); ctx.lineWidth=.8; for(const t of shadow){ shadowPath(ctx,t); ctx.fill(); ctx.stroke(); } }
+    else if(T.sun>.2){ const oc=(typeof OffscreenCanvas!=='undefined')?new OffscreenCanvas(W,H):Object.assign(document.createElement('canvas'),{width:W,height:H}), x2=oc.getContext('2d'); x2.fillStyle='#000';
+      for(const t of shadow){ shadowPath(x2,t); x2.fill(); x2.lineWidth=.8; x2.strokeStyle='#000'; x2.stroke(); }
       x2.globalCompositeOperation='source-in'; x2.fillStyle=rgb(mix(ink,[0,0,0],.35)); x2.fillRect(0,0,W,H); x2.globalCompositeOperation='destination-in'; let gr=x2.createLinearGradient(0,H*.72,0,H); gr.addColorStop(0,'#000'); gr.addColorStop(1,'rgba(0,0,0,0)'); x2.fillStyle=gr; x2.fillRect(0,0,W,H); gr=x2.createLinearGradient(0,0,W,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.12,'#000'); gr.addColorStop(.88,'#000'); gr.addColorStop(1,'rgba(0,0,0,0)'); x2.fillStyle=gr; x2.fillRect(0,0,W,H); ctx.globalAlpha=Math.min(.22,.08+T.sun*.2); ctx.drawImage(oc,0,0); ctx.globalAlpha=1; }
     const items=[...tris.map(t=>({k:0,...t})),...segs.map(s=>({k:1,...s})),...dots.map(d=>({k:2,...d}))].sort((a,b)=>b.z-a.z);
     for(const it of items){

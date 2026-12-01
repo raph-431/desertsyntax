@@ -46,12 +46,13 @@ function coverSVG(ed){ return root.DSCovers.cover(ed.comp,ed.fmt.w*2,ed.fmt.h*2,
 /* ---- pages ---- */
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function markWord(t,w){ const m=new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').exec(t); if(!m) return esc(t); return esc(t.slice(0,m.index))+'<b class="w">'+esc(m[0])+'</b>'+esc(t.slice(m.index+m[0].length)); }
-function motifCSS(k,p,r){ const a=(h,o)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${o})`}; const i=a(p.ink,.1),j=a(p.ink,.07),c=a(p.ac,.16);
-  if(k==='dust') return `background-image:radial-gradient(circle at 1px 1px,${i} 1px,transparent 1.3px);background-size:${9+Math.floor(r()*8)}px ${9+Math.floor(r()*8)}px`;
-  if(k==='strata'){const t=18+Math.floor(r()*18);return `background-image:repeating-linear-gradient(0deg,transparent 0 ${t}px,${j} ${t}px ${t+1}px)`;}
-  if(k==='hatch') return `background-image:repeating-linear-gradient(45deg,transparent 0 13px,${j} 13px 14px)`;
-  if(k==='grid') return `background-image:repeating-linear-gradient(0deg,transparent 0 30px,${j} 30px 31px),repeating-linear-gradient(90deg,transparent 0 30px,${j} 30px 31px)`;
-  if(k==='wash') return `background-image:linear-gradient(${120+Math.floor(r()*120)}deg,${c},transparent 58%)`;
+function motifCSS(k,p,r,flat){ // flat (print): the same tints pre-mixed with the paper, no alpha, no transparent stops
+  const a=flat?(h,o)=>mixHex(h,p.bg,o):(h,o)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${o})`}; const i=a(p.ink,.1),j=a(p.ink,.07),c=a(p.ac,.16), T=flat?p.bg:'transparent';
+  if(k==='dust') return `background-image:radial-gradient(circle at 1px 1px,${i} 1px,${T} 1.3px);background-size:${9+Math.floor(r()*8)}px ${9+Math.floor(r()*8)}px`;
+  if(k==='strata'){const t=18+Math.floor(r()*18);return `background-image:repeating-linear-gradient(0deg,${T} 0 ${t}px,${j} ${t}px ${t+1}px)`;}
+  if(k==='hatch') return `background-image:repeating-linear-gradient(45deg,${T} 0 13px,${j} 13px 14px)`;
+  if(k==='grid') return `background-image:repeating-linear-gradient(0deg,${T} 0 30px,${j} 30px 31px),repeating-linear-gradient(90deg,${T} 0 30px,${j} 30px 31px)`;
+  if(k==='wash') return `background-image:linear-gradient(${120+Math.floor(r()*120)}deg,${c},${T} 58%)`;
   return ''; }
 function objId(n){ if(/Plate/.test(n))return 'plate'; if(/Tag/.test(n))return 'tag'; if(/Eye/.test(n))return 'eye'; if(/Ribbon|Tape/.test(n))return 'tape'; if(/Die/.test(n))return 'die'; if(/Sundial/.test(n))return 'sundial'; if(/Bismuth/.test(n))return 'bismuth'; if(/Arcana/.test(n))return 'fool'; if(/Phone|Smartphone/.test(n))return 'phone'; if(/Faraday/.test(n))return 'faraday'; return null; }
 
@@ -117,7 +118,7 @@ function pageHTML(ed,p,total,folio){
     case 'ghost': body=`<div class="gh"><div class="gw" aria-hidden="true">${esc(p.word)}</div>${fig}<div class="hd">${num}${voice}${pul}</div>${head}${objl}${tx}</div>`; break;
     default: body=`<div class="cl">${fig}<div class="hd">${num}${voice}${pul}</div>${head}${objl}${tx}</div>`;
   }
-  return `<article class="pg l-${p.layout} v-${p.voice.replace(/\W/g,'').toLowerCase()}" style="${st}" data-page="${folio}" id="ch-${p.n}"><div class="mo" style="${p.motif?motifCSS(ed.motif,P,ed.r):''}"></div>${body}<footer class="fo"><span>${meta}</span><span>${folio}</span></footer></article>`;
+  return `<article class="pg l-${p.layout} v-${p.voice.replace(/\W/g,'').toLowerCase()}" style="${st}" data-page="${folio}" id="ch-${p.n}"><div class="mo" style="${p.motif?motifCSS(ed.motif,P,ed.r,!!ed.fmt.print):''}"></div>${body}<footer class="fo"><span>${meta}</span><span>${folio}</span></footer></article>`;
 }
 
 /* ---- maps: from the Desert Syntax Book Map, redrawn in the edition's colours ---- */
@@ -311,10 +312,13 @@ function renderBook(el,ed,book,DV,opts){
   pages.forEach((p,i)=>html+=pageHTML(ed,p,pages.length,i+1)); html+=backHTML(ed,book);
   el.className='book t-'+ed.type.n+' f-'+ed.fmt.n+(ed.fmt.print?' print':''); el.setAttribute('style',bookCSSVars(ed)+(ed.fmt.print?`;--pt:${ed.m.t}px;--pb:${ed.m.b}px;--fb:${ed.m.fb}px;--pin:${ed.m.pin}px;--pout:${ed.m.pout}px;--bl:${ed.fmt.bleed}px`:'')); el.innerHTML=html;
   if(ed.fmt.print){ const cv=el.querySelector('.pg.cover'); if(cv) cv.remove(); }
-  el.querySelectorAll('canvas.vg').forEach(c=>{ const S=ed.fmt.print?4:3,cw=120,ch=cw*.75; c.width=cw*S;c.height=ch*S;
-    if(DV) DV.draw(c.getContext('2d'),c.dataset.id,{variant:+c.dataset.v,seed:ed.seed,ink:ed.pal.ink,paper:ed.pal.bg,w:cw*S,h:ch*S,background:false,weight:1.1}); });
-  el.querySelectorAll('canvas.pl').forEach(c=>{ const F=ed.fmt, M=ed.m||MARGINS, cw=F.w-M.lr, ch=Math.min(Math.round(cw*1.22),F.h-(M.t+M.b)-48), S=F.print?4:3; c.style.width=cw+'px'; c.style.height=ch+'px'; c.width=cw*S; c.height=ch*S;
-    if(root.DesertPlant2D) root.DesertPlant2D.draw(c.getContext('2d'),{seed:+c.dataset.seed,time:c.dataset.time,w:cw*S,h:ch*S,ink:ed.pal.ink,paper:ed.pal.bg,accent:ed.pal.ac}); });
+  const vec=!!ed.fmt.print; // print: the figures are drawn as vector SVG in place of the canvases (no raster, no transparency)
+  el.querySelectorAll('canvas.vg').forEach(c=>{ const S=vec?4:3,cw=120,ch=cw*.75; c.width=cw*S;c.height=ch*S; const g=vec?svgCtx(cw*S,ch*S,ed.pal.bg):c.getContext('2d');
+    if(DV) DV.draw(g,c.dataset.id,{variant:+c.dataset.v,seed:ed.seed,ink:ed.pal.ink,paper:ed.pal.bg,w:cw*S,h:ch*S,background:false,weight:1.1});
+    if(vec) c.replaceWith(g.element(c)); });
+  el.querySelectorAll('canvas.pl').forEach(c=>{ const F=ed.fmt, M=ed.m||MARGINS, cw=F.w-M.lr, ch=Math.min(Math.round(cw*1.22),F.h-(M.t+M.b)-48), S=vec?4:3; c.style.width=cw+'px'; c.style.height=ch+'px'; c.width=cw*S; c.height=ch*S; const g=vec?svgCtx(cw*S,ch*S,ed.pal.bg):c.getContext('2d');
+    if(root.DesertPlant2D) root.DesertPlant2D.draw(g,{seed:+c.dataset.seed,time:c.dataset.time,w:cw*S,h:ch*S,ink:ed.pal.ink,paper:ed.pal.bg,accent:ed.pal.ac,flat:vec});
+    if(vec) c.replaceWith(g.element(c)); });
   // print: left/right margins differ (gutter), so sides are set before anything is measured, the introduction included;
   // the total width is the same on both sides. Set again once the front matter is final (a blank page may be added).
   const sides=()=>[...el.querySelectorAll('.pg')].forEach((p,i)=>{ p.classList.remove('recto','verso'); p.classList.add(i%2?'verso':'recto'); });
@@ -327,7 +331,77 @@ function renderBook(el,ed,book,DV,opts){
   sides();
   // over 60 pages Lulu asks for an extra 0.125 in gutter on the spine side: set the book again with it
   if(el.querySelectorAll('.pg').length>60 && !ed.m.gutter) return renderBook(el,Object.assign({},ed,{m:Object.assign({},ed.m,{pin:ed.m.pin+12,lr:ed.m.lr+12,gutter:12})}),book,DV,opts);
+  flattenForPrint(el,ed.pal.bg);
   return pages;
+}
+/* ---- print: no transparency on the page. Lulu flattens transparency before printing, and the flattened regions come out a
+   different tone from the vector background on tinted paper (the chapter figures, the footers and the plant printed as darker
+   boxes on the first bleed proof). So for print: motifs use pre-mixed tints
+   (motifCSS flat), and after the layout is final every opacity, in CSS or in the diagrams' SVG, becomes the colour it showed,
+   mixed with the paper; the dissolution fade, a gradient clipped to the text, becomes a colour per word. The figures
+   (chapter vignettes, the plant) are drawn as vector SVG through svgCtx instead of canvases. ---- */
+function parseColor(s){ if(!s) return null; if(s[0]==='#'){ if(s.length===4) s='#'+s[1]+s[1]+s[2]+s[2]+s[3]+s[3]; if(s.length!==7) return null; const n=parseInt(s.slice(1),16); return [n>>16,n>>8&255,n&255,1]; }
+  const m=s.match(/[\d.]+/g); if(!m||m.length<3) return null; return [+m[0],+m[1],+m[2],m.length>3?+m[3]:1]; }
+function mixHex(fg,bg,o){ const f=parseColor(fg), b=parseColor(bg); if(!f||!b) return fg; const k=Math.max(0,Math.min(1,o*f[3]));
+  return '#'+[0,1,2].map(i=>Math.round(f[i]*k+b[i]*(1-k)).toString(16).padStart(2,'0')).join(''); }
+/* a CanvasRenderingContext2D stand-in that records vector SVG: the part of the API the vignettes and the plant use
+   (paths, arcs, transforms, clips, dashes, text). Alpha becomes the colour mixed with the paper, so nothing is translucent. */
+let CLIPN=0;
+function svgCtx(W,H,bg){
+  const TAU=Math.PI*2, body=[], defs=[], stack=[]; let d='';
+  let st={m:[1,0,0,1,0,0],fs:'#000',ss:'#000',lw:1,cap:'butt',join:'miter',ga:1,dash:null,clip:null,font:'10px sans-serif',ta:'left',tb:'alphabetic',ls:''};
+  const f=n=>Math.round(n*100)/100, ap=(x,y)=>[st.m[0]*x+st.m[2]*y+st.m[4], st.m[1]*x+st.m[3]*y+st.m[5]];
+  const mul=n=>{ const m=st.m; st.m=[m[0]*n[0]+m[2]*n[1], m[1]*n[0]+m[3]*n[1], m[0]*n[2]+m[2]*n[3], m[1]*n[2]+m[3]*n[3], m[0]*n[4]+m[2]*n[5]+m[4], m[1]*n[4]+m[3]*n[5]+m[5]]; };
+  const sc=()=>Math.sqrt(Math.abs(st.m[0]*st.m[3]-st.m[1]*st.m[2]))||1, col=c=>mixHex(c,bg,st.ga), clip=()=>st.clip?` clip-path="url(#${st.clip})"`:'';
+  const pt=(x,y,move)=>{ const p=ap(x,y); d+=(move?'M':'L')+f(p[0])+' '+f(p[1]); };
+  const g={ canvas:{width:W,height:H}, globalCompositeOperation:'source-over',
+    get fillStyle(){return st.fs}, set fillStyle(v){st.fs=v}, get strokeStyle(){return st.ss}, set strokeStyle(v){st.ss=v},
+    get lineWidth(){return st.lw}, set lineWidth(v){st.lw=v}, get lineCap(){return st.cap}, set lineCap(v){st.cap=v}, get lineJoin(){return st.join}, set lineJoin(v){st.join=v},
+    get globalAlpha(){return st.ga}, set globalAlpha(v){st.ga=v}, get font(){return st.font}, set font(v){st.font=v}, get textAlign(){return st.ta}, set textAlign(v){st.ta=v},
+    get textBaseline(){return st.tb}, set textBaseline(v){st.tb=v}, get letterSpacing(){return st.ls}, set letterSpacing(v){st.ls=v},
+    save(){ stack.push(Object.assign({},st,{m:st.m.slice()})); }, restore(){ if(stack.length) st=stack.pop(); },
+    translate(x,y){ mul([1,0,0,1,x,y]); }, scale(x,y){ mul([x,0,0,y==null?x:y,0,0]); }, rotate(a){ const c=Math.cos(a),s=Math.sin(a); mul([c,s,-s,c,0,0]); },
+    setLineDash(a){ st.dash=a&&a.length?a.slice():null; },
+    beginPath(){ d=''; }, moveTo(x,y){ pt(x,y,true); }, lineTo(x,y){ pt(x,y,!d); }, closePath(){ if(d) d+='Z'; },
+    rect(x,y,w,h){ pt(x,y,true); pt(x+w,y); pt(x+w,y+h); pt(x,y+h); d+='Z'; },
+    arc(x,y,r,a0,a1,ccw){ let da=a1-a0; if(!ccw){ if(da<0) da+=TAU*Math.ceil(-da/TAU); } else if(da>0) da-=TAU*Math.ceil(da/TAU); if(Math.abs(da)>=TAU) da=(da<0?-1:1)*TAU;
+      const n=Math.max(8,Math.ceil(Math.abs(da)/TAU*Math.max(24,Math.min(96,r*sc()/2)))); for(let i=0;i<=n;i++){ const a=a0+da*i/n; pt(x+r*Math.cos(a),y+r*Math.sin(a),!d&&!i); } },
+    fillRect(x,y,w,h){ const keep=d; d=''; g.rect(x,y,w,h); g.fill(); d=keep; },
+    fill(){ if(d) body.push(`<path d="${d}" fill="${col(st.fs)}"${clip()}/>`); },
+    stroke(){ if(d) body.push(`<path d="${d}" fill="none" stroke="${col(st.ss)}" stroke-width="${f(st.lw*sc())}" stroke-linecap="${st.cap}" stroke-linejoin="${st.join}"${st.dash?` stroke-dasharray="${st.dash.map(v=>f(v*sc())).join(' ')}"`:''}${clip()}/>`); },
+    clip(){ if(!d) return; const id='cp'+(++CLIPN); defs.push(`<clipPath id="${id}"${clip()}><path d="${d}"/></clipPath>`); st.clip=id; },
+    fillText(s,x,y){ const anchor={center:'middle',right:'end',end:'end'}[st.ta]||'start', base={middle:'central',top:'hanging',hanging:'hanging',bottom:'text-after-edge'}[st.tb]||'auto';
+      body.push(`<text transform="matrix(${st.m.map(f).join(' ')})" x="${f(x)}" y="${f(y)}" fill="${col(st.fs)}" text-anchor="${anchor}" dominant-baseline="${base}" style="font:${st.font}${st.ls?`;letter-spacing:${st.ls}`:''}"${clip()}>${esc(String(s))}</text>`); },
+    measureText(s){ return {width:String(s).length*parseFloat(st.font)*.6}; }, drawImage(){}, createLinearGradient(){ return {addColorStop(){}}; },
+    element(c){ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox',`0 0 ${W} ${H}`); s.setAttribute('preserveAspectRatio','xMidYMid meet'); s.setAttribute('class',c.className);
+      for(const k in c.dataset) s.dataset[k]=c.dataset[k]; if(c.getAttribute('style')) s.setAttribute('style',c.getAttribute('style')); s.innerHTML=`<defs>${defs.join('')}</defs>${body.join('')}`; return s; } };
+  return g;
+}
+function flattenForPrint(el,bg){
+  const cs=n=>getComputedStyle(n), NONE='rgba(0, 0, 0, 0)';
+  // the dissolution voice: ink at the top fading to a lighter ink at the foot (18% → 100% of the paragraph, by --ds)
+  el.querySelectorAll('.v-dissolution .tx').forEach(tx=>{ const pg=tx.closest('.pg'), ds=parseFloat(cs(pg).getPropertyValue('--ds'))||0, ink=cs(pg).color, box=tx.getBoundingClientRect();
+    const col=y=>{ const t=Math.max(0,Math.min(1,(y-.18)/.82)); return mixHex(ink,bg,1-t*ds*.07); };
+    const w=document.createTreeWalker(tx,NodeFilter.SHOW_TEXT), nodes=[]; let n; while((n=w.nextNode())) nodes.push(n);
+    nodes.forEach(t=>{ if(!/\S/.test(t.data)) return; const frag=document.createDocumentFragment();
+      t.data.split(/(\s+)/).forEach(s=>{ if(!s) return; if(/^\s+$/.test(s)) frag.appendChild(document.createTextNode(s)); else { const sp=document.createElement('span'); sp.className='dsw'; sp.textContent=s; frag.appendChild(sp); } });
+      t.parentNode.replaceChild(frag,t); });
+    tx.style.background='none'; tx.style.color=ink; tx.style.webkitTextFillColor='currentcolor';
+    tx.querySelectorAll('span.dsw').forEach(sp=>{ const r=sp.getBoundingClientRect(); sp.style.color=col(box.height?((r.top+r.bottom)/2-box.top)/box.height:0); }); });
+  // SVG (maps, diagrams): opacity, fill-opacity and stroke-opacity become mixed fills and strokes on the painting elements
+  el.querySelectorAll('svg').forEach(svg=>{ const todo=[];
+    svg.querySelectorAll('*').forEach(n=>{ const c=cs(n); let e=1; for(let a=n;a&&a!==el;a=a.parentElement){ const o=parseFloat(cs(a).opacity); if(!isNaN(o)) e*=o; }
+      const fo=parseFloat(c.fillOpacity), so=parseFloat(c.strokeOpacity); if(e===1&&fo===1&&so===1) return;
+      const paints=!n.firstElementChild||n.tagName.toLowerCase()==='text';
+      todo.push({n,fill:paints&&c.fill!=='none'?mixHex(c.fill,bg,e*fo):null,stroke:paints&&c.stroke!=='none'?mixHex(c.stroke,bg,e*so):null}); });
+    todo.forEach(({n,fill,stroke})=>{ if(fill) n.setAttribute('fill',fill); if(stroke) n.setAttribute('stroke',stroke); });
+    svg.querySelectorAll('[opacity],[fill-opacity],[stroke-opacity]').forEach(n=>{ n.removeAttribute('opacity'); n.removeAttribute('fill-opacity'); n.removeAttribute('stroke-opacity'); }); });
+  // CSS opacity: the element and everything in it take the colours they showed, mixed with the paper (colours read first, set after)
+  const eff=new Map(), todo=[];
+  el.querySelectorAll('.pg, .pg *').forEach(n=>{ if(n.closest('svg')||n.tagName==='CANVAS') return; const o=parseFloat(cs(n).opacity), e=(n.parentElement&&eff.get(n.parentElement)||1)*(isNaN(o)?1:o); if(e<1){ eff.set(n,e); const c=cs(n);
+      todo.push({n,e,color:c.color,bgc:c.backgroundColor,bd:['borderTopColor','borderRightColor','borderBottomColor','borderLeftColor'].map(k=>c[k])}); } });
+  todo.forEach(({n,e,color,bgc,bd})=>{ n.style.opacity='1'; if(color&&color!==NONE) n.style.color=mixHex(color,bg,e); if(bgc&&bgc!==NONE) n.style.backgroundColor=mixHex(bgc,bg,e);
+    ['borderTopColor','borderRightColor','borderBottomColor','borderLeftColor'].forEach((k,i)=>{ if(bd[i]&&bd[i]!==NONE) n.style[k]=mixHex(bd[i],bg,e); }); });
 }
 function bottom(pg){ let m=0; pg.querySelectorAll('.tx,.ob,.vg,.hd,.wd:not(.bigw):not(.bigf),aside>*').forEach(n=>{ /* aside's contents, not the aside: in the ledger layout it stretches to the page foot */ if(n.offsetParent!==null) m=Math.max(m,n.getBoundingClientRect().bottom); }); return m; }
 /* does the page overflow? Flowing content must end above the footer; the footing layout's big word (.bt) and the
@@ -339,6 +413,6 @@ function overflows(pg){ const fo=pg.querySelector('.fo').getBoundingClientRect()
   return false; }
 function fit(el,floor){ floor=floor||0; el.querySelectorAll('.pg:not(.fm)').forEach(pg=>{ const over=()=>overflows(pg); let k=1;
   const step=min=>{ min=Math.max(min,floor); while(k>min&&over()){ k=+(k-.01).toFixed(2); pg.style.setProperty('--fit',k); } };
-  step(.93); if(over()){ const v=pg.querySelector('canvas.vg'); if(v){ v.style.width='92px'; v.style.height='69px'; } } step(.88); if(over()){ const v=pg.querySelector('canvas.vg'); if(v){ v.style.width='72px'; v.style.height='54px'; } } step(.86); if(over()){ pg.style.setProperty('--big',Math.floor(parseFloat(pg.style.getPropertyValue('--big'))*.68)+'px'); pg.style.setProperty('--foot',Math.floor(parseFloat(pg.style.getPropertyValue('--foot'))*.68)+'px'); } step(.78); if(over()){ pg.style.setProperty('--ds',0); step(.74); } pg.dataset.fit=k.toFixed(2); pg.dataset.over=over()?'1':''; }); }
+  step(.93); if(over()){ const v=pg.querySelector('.vg'); if(v){ v.style.width='92px'; v.style.height='69px'; } } step(.88); if(over()){ const v=pg.querySelector('.vg'); if(v){ v.style.width='72px'; v.style.height='54px'; } } step(.86); if(over()){ pg.style.setProperty('--big',Math.floor(parseFloat(pg.style.getPropertyValue('--big'))*.68)+'px'); pg.style.setProperty('--foot',Math.floor(parseFloat(pg.style.getPropertyValue('--foot'))*.68)+'px'); } step(.78); if(over()){ pg.style.setProperty('--ds',0); step(.74); } pg.dataset.fit=k.toFixed(2); pg.dataset.over=over()?'1':''; }); }
 root.DSBook={printEdition,bookCSSVars,TERMS,termIndex,PALETTES,FORMATS,TYPES,GRAMMARS,COMPS,MOTIFS,edition,coverSVG,plan,renderBook};
 })(typeof window!=='undefined'?window:globalThis);

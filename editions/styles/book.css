@@ -117,3 +117,4 @@
 /* print: a chapter continued on the next page */
 .print .pg.more .tx.carry{text-indent:0}
 .print .pg.more .cl{padding-top:0}
+.print .bigw{writing-mode:sideways-lr;transform:none} /* same picture as vertical-rl + rotate(180deg); the transform would make Chrome print it as a transparency group */
