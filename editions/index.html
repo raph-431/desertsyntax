@@ -52,10 +52,6 @@
 
     /* ---- the mint card ---- */
     .card { border: 1px solid var(--rule); padding: 1.4rem 1.4rem 1.2rem; display: flex; flex-direction: column; gap: 1.1rem; }
-    .nums { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; font-variant-numeric: tabular-nums; }
-    .nums span { display: flex; flex-direction: column; gap: 0.25rem; }
-    .nums b { font-weight: 400; font-size: 1.5rem; line-height: 1.1; letter-spacing: 0.03em; }
-    .nums i { font-style: normal; font-size: 0.55rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
     .acts { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
     button.b { font: inherit; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink); background: var(--ground); border: 1px solid var(--rule); padding: 0.65rem 1.2rem; cursor: pointer; }
     button.b:hover, button.b:focus-visible { background: var(--ink); color: var(--bg); border-color: var(--ink); outline: none; }
@@ -167,12 +163,6 @@
   </section>
 
   <section class="card" id="edition">
-    <div class="nums">
-      <span><b id="n-minted">—</b><i>minted</i></span>
-      <span><b id="n-cap">—</b><i>of</i></span>
-      <span><b>free</b><i>price</i></span>
-      <span><b id="n-state">—</b><i>sale</i></span>
-    </div>
     <div class="ed">
       <div class="cv" id="e-cover" title="Read this edition"></div>
       <div class="etx">
@@ -286,11 +276,7 @@
     if (s.left <= 0n) return 'sold out';
     return 'open';
   }
-  function paintSale(s) {
-    $('#n-minted').textContent = s.minted.toString(); $('#n-cap').textContent = s.cap.toString();
-    $('#n-state').textContent = s.open ? 'open' : 'closed';
-    status();
-  }
+  function paintSale() { status(); } // the sale numbers are not shown on the page (removed 2026-12-01); the state drives the message
   function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
   // the message under the actions, from the state of the sale and of the edition shown
   function status() {
