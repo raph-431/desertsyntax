@@ -186,7 +186,6 @@
         <span class="tracked" id="e-label"></span>
         <dl>
           <dt>Cover</dt><dd id="e-cover-n"></dd>
-          <dt>Cover word</dt><dd id="e-word"></dd>
           <dt>Palette</dt><dd id="e-pal"></dd>
           <dt>Type</dt><dd id="e-type"></dd>
           <dt>Format</dt><dd id="e-fmt"></dd>
@@ -309,7 +308,7 @@
     var ed = cur.ed, minted = cur.id !== null;
     $('#e-cover').innerHTML = DS.coverSVG(ed); $('#mintbtn').hidden = minted;
     $('#e-label').innerHTML = minted ? 'Edition <b>#' + cur.id + '</b> \u00b7 ' + ed.id + (cur.mine ? ' \u00b7 yours' : '') : 'Edition ' + ed.id + ' \u00b7 not minted';
-    $('#e-cover-n').textContent = (DC.COMPS[ed.comp].src || ed.comp).toLowerCase(); $('#e-word').textContent = '\u201c' + ed.word + '\u201d';
+    $('#e-cover-n').textContent = (DC.COMPS[ed.comp].src || ed.comp).toLowerCase();
     $('#e-pal').textContent = ed.pal.n; $('#e-type').textContent = ed.type.n; $('#e-fmt').textContent = ed.fmt.n; $('#e-gram').textContent = ed.grammar.join(' + '); $('#e-motif').textContent = ed.motif;
     $('#e-seed').textContent = seed;
     ['token', 'link'].forEach(function (k) { $('#t-' + k).hidden = $('#d-' + k).hidden = !minted; });
