@@ -51,22 +51,31 @@
     h2 { font-weight: 400; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
 
     /* ---- the mint card ---- */
-    .card { border: 1px solid var(--rule); padding: 1.4rem 1.4rem 1.2rem; display: flex; flex-direction: column; gap: 1.1rem; }
+    .card { min-width: 0; }
     .acts { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
     button.b { font: inherit; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink); background: var(--ground); border: 1px solid var(--rule); padding: 0.65rem 1.2rem; cursor: pointer; }
     button.b:hover, button.b:focus-visible { background: var(--ink); color: var(--bg); border-color: var(--ink); outline: none; }
     button.b:disabled { opacity: 0.45; cursor: default; background: var(--ground); color: var(--ink); border-color: var(--rule); }
     button.b.hot { border-color: var(--pink); }
     .msg { font-size: 0.75rem; line-height: 1.7; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
-    .msg.err { color: var(--pink); }
-    .pickr { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.4rem; align-items: stretch; }
-    #pgrid { display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; }
-    #pgrid .cell { gap: 0.25rem; }
-    #pgrid .cvr { gap: 0; }
-    .ed { display: grid; grid-template-columns: minmax(0, 18rem) 1fr; gap: 1.4rem; align-items: start; flex: 1; }
+    .msg .err { color: var(--pink); }
+    .msg #acct:not(:empty)::before { content: " \00b7 "; }
+    /* the panel: the cover sets the height; the five candidates fill that height beside it (sizeTiles in the script);
+       hairlines above and below instead of a box */
+    .pickr { display: grid; grid-template-columns: max-content 1fr; gap: 1.6rem; align-items: start; padding: 1.6rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    #pgrid { display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; height: var(--ph, auto); }
+    #pgrid .cell { gap: 0.2rem; }
+    #pgrid .cvr { gap: 0; width: auto; }
+    #pgrid .im { height: var(--th, auto); width: var(--tw, auto); }
+    .ed { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 1.6rem; align-items: start; }
     .ed .cv, .ed .etx { align-self: center; }
-    .ed .acts { flex-direction: column; align-items: stretch; gap: 0.4rem; margin-top: 0.3rem; }
-    .ed .acts button.b { width: 100%; font-size: 0.62rem; letter-spacing: 0.18em; padding: 0.6rem 0.5rem; }
+    .ed .acts { flex-direction: column; align-items: flex-start; gap: 0.4rem; margin-top: 0.3rem; }
+    .ed .acts .row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .ed .acts button.b { font-size: 0.62rem; letter-spacing: 0.18em; padding: 0.6rem 0.9rem; }
+    .ed .keep { font-size: 0.55rem; letter-spacing: 0.2em; line-height: 2; display: flex; flex-direction: column; gap: 0.1rem; }
+    .ed .keep button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; margin-left: 0.6rem; cursor: pointer; }
+    .ed .keep button:hover, .ed .keep button:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
+    .ed .keep a { cursor: pointer; }
     .ed .cv { border: 1px solid var(--pink); background: var(--ground); cursor: pointer; }
     .ed .cv svg { display: block; width: 100%; height: auto; }
     .ed .etx { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
@@ -74,8 +83,6 @@
     .ed dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.72rem; line-height: 1.5; }
     .ed dt { color: var(--muted); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; padding-top: 0.2em; }
     .ed dd { overflow-wrap: anywhere; }
-    .ed dd button { font: inherit; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; margin-left: 0.6rem; cursor: pointer; }
-    .ed dd button:hover, .ed dd button:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
 
     /* ---- the previews and the minted editions: covers ---- */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1rem; }
@@ -91,7 +98,6 @@
     .cell .ac { display: flex; gap: 0.9rem; }
     .cell .ac button { font: inherit; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; cursor: pointer; }
     .cell .ac button:hover, .cell .ac button:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
-    #minted { margin-top: 1.5rem; padding-top: 2.75rem; border-top: 1px solid var(--rule); }
     .sec .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
     .sec .head h2 { margin: 0; }
 
@@ -142,8 +148,10 @@
       .ed .cv { max-width: 18rem; }
       .pickr { grid-template-columns: 1fr; }
       .pickr .card { order: -1; }
-      #pgrid { flex-direction: row; flex-wrap: wrap; }
-      #pgrid .cell { width: calc((100% - 1.6rem) / 3); }
+      #pgrid { flex-direction: row; flex-wrap: wrap; height: auto; }
+      #pgrid .cell { width: calc((100% - 1rem) / 3); }
+      #pgrid .cvr { width: 100%; }
+      #pgrid .im { height: auto; width: auto; }
       #hud { font-size: 9px; padding: 0 6px; }
       #hud .hc { gap: 6px; }
       #hud #back, #hud #mintthis, #hud #printorder { padding: 5px 7px; }
@@ -174,31 +182,29 @@
   <section class="pickr" id="edition">
     <div id="pgrid" aria-label="Five editions to choose from"></div>
     <div class="card">
-    <div class="ed">
-      <div class="cv" id="e-cover" title="Read this edition"></div>
-      <div class="etx">
-        <span class="tracked" id="e-label"></span>
-        <dl>
-          <dt>Cover</dt><dd id="e-cover-n"></dd>
-          <dt>Palette</dt><dd id="e-pal"></dd>
-          <dt>Type</dt><dd id="e-type"></dd>
-          <dt>Format</dt><dd id="e-fmt"></dd>
-          <dt>Grammar</dt><dd id="e-gram"></dd>
-          <dt>Motif</dt><dd id="e-motif"></dd>
-          <dt>Seed</dt><dd id="e-seed"></dd>
-          <dt id="t-token" hidden>Token</dt><dd id="d-token" hidden><a id="e-token" target="_blank" rel="noopener"></a></dd>
-          <dt id="t-tx" hidden>Transaction</dt><dd id="d-tx" hidden><a id="e-tx" target="_blank" rel="noopener"></a></dd>
-          <dt id="t-link" hidden>Link</dt><dd id="d-link" hidden><span id="e-link"></span><button type="button" id="e-copy">copy</button></dd>
-        </dl>
-        <div class="acts">
-          <button type="button" class="b" id="read">Read it</button>
-          <button type="button" class="b hot" id="mintbtn" disabled>Mint it (free)</button>
-          <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button>
+      <div class="ed">
+        <div class="cv" id="e-cover" title="Read this edition"></div>
+        <div class="etx">
+          <span class="tracked" id="e-label"></span>
+          <dl>
+            <dt>Cover</dt><dd id="e-cover-n"></dd>
+            <dt>Palette</dt><dd id="e-pal"></dd>
+            <dt>Type</dt><dd id="e-type"></dd>
+            <dt>Format</dt><dd id="e-fmt"></dd>
+            <dt>Grammar</dt><dd id="e-gram"></dd>
+            <dt>Motif</dt><dd id="e-motif"></dd>
+          </dl>
+          <div class="acts">
+            <div class="row"><button type="button" class="b" id="read">Read it</button><button type="button" class="b hot" id="mintbtn" disabled>Mint it (free)</button></div>
+            <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button>
+          </div>
+          <p class="msg"><span id="msg">Reading the contract…</span><span id="acct"></span></p>
+          <div class="keep tracked">
+            <div>seed <span id="e-seed"></span><button type="button" id="e-copyseed" title="Copy the full seed">copy</button></div>
+            <div id="e-minted" hidden><a id="e-token" target="_blank" rel="noopener">token</a><span id="e-txw" hidden> · <a id="e-tx" target="_blank" rel="noopener">transaction</a></span> · <a id="e-link">page link</a><button type="button" id="e-copy" title="Copy this edition's link">copy</button></div>
+          </div>
         </div>
-        <p class="msg" id="msg">Reading the contract…</p>
-        <span class="tracked" id="acct"></span>
       </div>
-    </div>
     </div>
   </section>
 
@@ -288,7 +294,8 @@
     return 'open';
   }
   function paintSale() { status(); } // the sale numbers are not shown on the page (removed 2026-12-01); the state drives the message
-  function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
+  function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; }
+  function paintAcct() { $('#acct').textContent = account ? 'wallet ' + short(account) : ''; }
   // the message under the actions, from the state of the sale and of the edition shown
   function status() {
     if (!sale || !cur) return;
@@ -309,17 +316,28 @@
     $('#e-label').innerHTML = minted ? 'Edition <b>#' + cur.id + '</b> \u00b7 ' + ed.id + (cur.mine ? ' \u00b7 yours' : '') : 'Edition ' + ed.id + ' \u00b7 not minted';
     $('#e-cover-n').textContent = (DC.COMPS[ed.comp].src || ed.comp).toLowerCase();
     $('#e-pal').textContent = ed.pal.n; $('#e-type').textContent = ed.type.n; $('#e-fmt').textContent = ed.fmt.n; $('#e-gram').textContent = ed.grammar.join(' + '); $('#e-motif').textContent = ed.motif;
-    $('#e-seed').textContent = seed;
-    ['token', 'link'].forEach(function (k) { $('#t-' + k).hidden = $('#d-' + k).hidden = !minted; });
-    $('#t-tx').hidden = $('#d-tx').hidden = !cur.hash;
+    $('#e-seed').textContent = short(seed);
+    $('#e-minted').hidden = !minted; $('#e-txw').hidden = !cur.hash;
     if (minted) {
-      var t = $('#e-token'); t.textContent = short(CONFIG.token) + ' #' + cur.id; t.href = CONFIG.explorer + '/nft/' + CONFIG.token + '/' + cur.id;
-      $('#e-link').textContent = location.host + location.pathname + '?token=' + cur.id;
-      if (cur.hash) { var x = $('#e-tx'); x.textContent = short(cur.hash); x.href = CONFIG.explorer + '/tx/' + cur.hash; }
+      $('#e-token').textContent = 'token #' + cur.id; $('#e-token').href = CONFIG.explorer + '/nft/' + CONFIG.token + '/' + cur.id;
+      $('#e-link').href = location.pathname + '?token=' + cur.id;
+      if (cur.hash) $('#e-tx').href = CONFIG.explorer + '/tx/' + cur.hash;
     }
     document.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === seed); });
     try { history.replaceState(null, '', minted ? location.pathname + '?token=' + cur.id : location.pathname); } catch (e) {}
-    status();
+    status(); sizeTiles();
+  }
+  // the five candidates take exactly the panel's height: five equal tiles (3:4) whose width follows. The panel's width
+  // depends on theirs, so a few passes settle it; under 700px the tiles wrap under the panel at their own size.
+  function sizeTiles() {
+    var g = $('#pgrid'), card = $('.pickr .card');
+    if (matchMedia('(max-width: 700px)').matches) { ['--ph', '--th', '--tw'].forEach(function (v) { g.style.removeProperty(v); }); return; }
+    for (var pass = 0; pass < 4; pass++) {
+      var H = card.offsetHeight, cells = g.querySelectorAll('.cell'), n = cells.length || 5;
+      var gap = parseFloat(getComputedStyle(g).gap) || 0, ac = g.querySelector('.cell .ac'), extra = ac ? ac.offsetHeight + (parseFloat(getComputedStyle(cells[0]).gap) || 0) : 0;
+      var th = Math.max(24, (H - gap * (n - 1)) / n - extra), tw = th * 3 / 4;
+      g.style.setProperty('--ph', H + 'px'); g.style.setProperty('--th', th + 'px'); g.style.setProperty('--tw', tw + 'px');
+    }
   }
   function printUrl() { return '/print/?' + (cur.id === null ? 'seed=' + cur.seed : 'token=' + cur.id); }
   // a click on a cover: select it, and bring the panel back only when it has scrolled out of sight
@@ -334,7 +352,7 @@
     if (!eth_) { say('No wallet found in this browser. Install MetaMask, Coinbase Wallet or Rabby, then reload.', true); return Promise.reject(); }
     say('Waiting for the wallet…');
     return eth_.request({ method: 'eth_requestAccounts' }).then(function (acc) {
-      account = acc[0]; $('#acct').textContent = short(account);
+      account = acc[0]; paintAcct();
       return eth_.request({ method: 'eth_chainId' });
     }).then(function (id) {
       if (parseInt(id, 16) === CONFIG.chainId) return;
@@ -347,7 +365,7 @@
     }).catch(function (e) { say('Wallet: ' + (e && e.message || e), true); throw e; });
   }
   if (eth_ && eth_.on) {
-    eth_.on('accountsChanged', function (acc) { account = acc[0] || null; $('#acct').textContent = account ? short(account) : ''; status(); });
+    eth_.on('accountsChanged', function (acc) { account = acc[0] || null; paintAcct(); status(); });
     eth_.on('chainChanged', status);
   }
 
@@ -387,9 +405,8 @@
     var id = big(log.topics[3]);
     return seedOf(id).then(function (onchain) {
       var same = onchain.toLowerCase() === seed.toLowerCase();
-      // the candidate's tile becomes a minted one (the row of minted editions is refreshed right after)
-      var cell = document.querySelector('#pgrid .cell[data-seed="' + seed + '"]');
-      if (cell) { cell.querySelector('.ac').innerHTML = '<span class="tracked" style="color:var(--pink)">yours \u00b7 #' + id + '</span>'; cell.querySelector('.cvr').onclick = function () { pick(onchain, id, true); }; }
+      // the minted edition lives in the panel and among the minted editions; its slot among the five gets a fresh candidate
+      var cell = document.querySelector('#pgrid .cell[data-seed="' + seed + '"]'); if (cell) cell.replaceWith(previewCell(randomSeed()));
       if (cur && cur.seed === seed) select(onchain, id, hash, true);
       if (!same) say('Minted edition #' + id + '. The seed on chain differs from the one chosen: the contract drew its own.', true);
     });
@@ -417,6 +434,7 @@
   }
   function previews() { var g = $('#pgrid'); g.innerHTML = ''; for (var i = 0; i < 5; i++) g.appendChild(previewCell(randomSeed())); }
   previews(); select($('#pgrid .cell').dataset.seed); // the page opens on a book, never on an empty panel
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeTiles);
   function mintedGallery(s) {
     var n = Number(s.minted); if (!n) { $('#minted').hidden = true; return; }
     var ids = []; for (var i = Math.max(0, n - 24); i < n; i++) ids.push(i);
@@ -497,12 +515,15 @@
     setTimeout(function () { window.print(); }, 50);
   }
   addEventListener('afterprint', function () { document.title = titleBefore; if (!reader.hidden) layout(); });
-  addEventListener('resize', layout);
+  addEventListener('resize', function () { layout(); sizeTiles(); });
 
   // ---- go ----
   $('#mintbtn').onclick = mint; $('#read').onclick = openReader; $('#e-cover').onclick = openReader;
   $('#printbtn').onclick = function () { location.href = printUrl(); };
-  $('#e-copy').onclick = function () { var u = location.origin + location.pathname + '?token=' + cur.id; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { say('Link copied.'); }, function () { say(u); }); };
+  function copy(text, done) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { say(done); }, function () { say(text); }); }
+  $('#e-copy').onclick = function () { copy(location.origin + location.pathname + '?token=' + cur.id, 'Link copied.'); };
+  $('#e-copyseed').onclick = function () { copy(cur.seed, 'Seed copied.'); };
+  $('#e-link').onclick = function (ev) { ev.preventDefault(); copy(location.origin + location.pathname + '?token=' + cur.id, 'Link copied.'); };
   $('#c-contract').href = CONFIG.explorer + '/address/' + CONFIG.token; $('#c-contract').textContent = 'contract ' + short(CONFIG.token);
   $('#netline').textContent = (CONFIG.chainId === 8453 ? 'Base' : 'Test · ' + CONFIG.chainName) + ' · ' + short(CONFIG.token);
   readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function (e) { say('Could not read the contract: ' + e.message, true); });
