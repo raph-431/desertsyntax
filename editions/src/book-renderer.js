@@ -226,6 +226,10 @@ function backHTML(ed,book){
   return `<article class="pg fm plant" data-page="drawing" aria-label="Drawing of a prickly pear"><div class="mo"></div><div class="pw"><canvas class="pl" data-seed="${pseed}" data-time="${ptime}"></canvas></div><footer class="fo"><span>Prickly pear, ${ptime}, no. ${pseed}</span><span></span></footer></article><article class="pg fm colo" data-page="end" id="fm-colophon"><div class="mo"></div><div class="cp"><h2>Colophon</h2><dl><dt>Edition</dt><dd>${ed.id}</dd><dt>Seed</dt><dd class="sd">${ed.seed}</dd><dt>Cover word</dt><dd>${esc(ed.word)}</dd><dt>Palette</dt><dd>${ed.pal.n}</dd><dt>Type</dt><dd>${ed.type.n}</dd><dt>Grammar</dt><dd>${ed.grammar.join(' + ')}</dd><dt>Motif</dt><dd>${ed.motif}</dd><dt>Text</dt><dd>${book.ch.length} tokens on Base</dd><dd class="sd">${book.contract}</dd></dl></div></article>`;
 }
 const FAM={cabin:"'DS Cabin',sans-serif",bodoni:"'DS Bodoni',serif",plex:"'DS Plex',monospace"};
+/* the back cover: the last leaf on screen, and the back of the printed cover spread (website/lib/render.js uses backCoverInner) */
+function backCoverInner(ed,book){ const seed=ed.seed.slice(2).match(/.{16}/g).join('<br>');
+  return `<div class="bc"><h2>Desert Syntax</h2><p class="bsub">a collaborative performance score</p><p class="bp">Thirty-one chapters, each begun from a single word given by a visitor to the booth and written live, in one afternoon in Marfa, Texas, on ${book.date}.</p><p class="bp">This book is one edition among many possible: the text is shared, the rendering is set by a seed.</p><p class="bed">Edition ${ed.id}</p><p class="bseed">${seed}</p><p class="bfoot"><span>æther &amp; rapha</span><span>Æ/RA (2026)</span></p></div>`; }
+function backCoverHTML(ed,book){ return `<article class="pg fm back" data-page="back" aria-label="Back cover">${backCoverInner(ed,book)}</article>`; }
 function bookCSSVars(ed){ const P=ed.pal,T=ed.type,F=ed.fmt;
   return `--w:${F.w}px;--h:${F.h}px;--bg:${P.bg};--ink:${P.ink};--ac:${P.ac};--se:${P.se};--hf:${FAM[T.h]};--bf:${FAM[T.b]};--hw:${T.hw};--hi:${T.hi?'italic':'normal'};--hc:${T.hc?'uppercase':'none'};--hs:${T.hs}em;--lh:${T.lh};--fs:${T.fs}px;--al:${ed.align};`; }
 
@@ -318,9 +322,9 @@ function flowChapters(el){
 }
 function renderBook(el,ed,book,DV,opts){
   ed.at=termIndex(book); const pages=plan(ed,book); let html=frontHTML(ed,book);
-  pages.forEach((p,i)=>html+=pageHTML(ed,p,pages.length,i+1)); html+=backHTML(ed,book);
+  pages.forEach((p,i)=>html+=pageHTML(ed,p,pages.length,i+1)); html+=backHTML(ed,book)+backCoverHTML(ed,book);
   el.className='book t-'+ed.type.n+' f-'+ed.fmt.n+(ed.fmt.print?' print':''); el.setAttribute('style',bookCSSVars(ed)+(ed.fmt.print?`;--pt:${ed.m.t}px;--pb:${ed.m.b}px;--fb:${ed.m.fb}px;--pin:${ed.m.pin}px;--pout:${ed.m.pout}px;--bl:${ed.fmt.bleed}px`:'')); el.innerHTML=html;
-  if(ed.fmt.print){ const cv=el.querySelector('.pg.cover'); if(cv) cv.remove(); }
+  if(ed.fmt.print) el.querySelectorAll('.pg.cover,.pg.back').forEach(p=>p.remove()); // print: the cover spread is a separate file
   const vec=!!ed.fmt.print; // print: the figures are drawn as vector SVG in place of the canvases (no raster, no transparency)
   el.querySelectorAll('canvas.vg').forEach(c=>{ const S=vec?4:3,cw=120,ch=cw*.75; c.width=cw*S;c.height=ch*S; const g=vec?svgCtx(cw*S,ch*S,ed.pal.bg):c.getContext('2d');
     if(DV) DV.draw(g,c.dataset.id,{variant:+c.dataset.v,seed:ed.seed,ink:ed.pal.ink,paper:ed.pal.bg,w:cw*S,h:ch*S,background:false,weight:1.1});
@@ -412,5 +416,5 @@ function overflows(pg){ const fo=pg.querySelector('.fo').getBoundingClientRect()
   if(bt&&bt.offsetParent!==null){ const b=bt.getBoundingClientRect(); if(b.bottom>fo+4||(tx&&tx.getBoundingClientRect().bottom>b.top-4)) return true; }
   if(bw&&bw.offsetParent!==null&&bw.getBoundingClientRect().bottom>fo+4) return true;
   return false; }
-root.DSBook={printEdition,bookCSSVars,TERMS,termIndex,PALETTES,FORMATS,TYPES,GRAMMARS,COMPS,MOTIFS,edition,coverSVG,plan,renderBook};
+root.DSBook={printEdition,bookCSSVars,TERMS,termIndex,PALETTES,FORMATS,TYPES,GRAMMARS,COMPS,MOTIFS,edition,coverSVG,backCoverInner,plan,renderBook};
 })(typeof window!=='undefined'?window:globalThis);

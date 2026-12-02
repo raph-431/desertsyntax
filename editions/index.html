@@ -548,7 +548,7 @@
       pgs.forEach(function (p) { p.hidden = true; }); show.forEach(function (p) { p.hidden = false; });
       var gap = 2, bw = show.length * w + (show.length - 1) * gap, s = Math.min((W - 2 * PAD) / bw, (H - 2 * PAD) / h);
       bk.style.cssText = vars + ';display:flex;gap:' + gap + 'px;width:' + bw + 'px;height:' + h + 'px;transform:translate(' + Math.round((W - bw * s) / 2) + 'px,' + Math.round((H - h * s) / 2) + 'px) scale(' + s + ')';
-      var lab = function (p) { return p.dataset.page === 'cover' ? 'cover' : p.dataset.page === 'end' ? 'colophon' : p.dataset.page === 'drawing' ? 'drawing' : p.dataset.page; };
+      var lab = function (p) { return p.dataset.page === 'cover' ? 'cover' : p.dataset.page === 'end' ? 'colophon' : p.dataset.page === 'drawing' ? 'drawing' : p.dataset.page === 'back' ? 'back cover' : p.dataset.page; };
       $('#pos').textContent = show.map(lab).join('–') + ' · ' + pgs.length + ' leaves';
     } else {
       pgs.forEach(function (p) { p.hidden = false; });

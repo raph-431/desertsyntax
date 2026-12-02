@@ -49,6 +49,13 @@
 .ct ol{list-style:none;columns:2;column-gap:22px;font-size:11.5px;line-height:1.48}
 .ct li{display:flex;justify-content:space-between;gap:6px;break-inside:avoid}
 .ct em{font-style:normal;opacity:.65;font-family:var(--hf);font-size:9.5px;line-height:17px}
+.bc{height:100%;display:flex;flex-direction:column;gap:14px;font-family:var(--bf);font-size:11px;line-height:1.5}.bc p,.bc h2{margin:0;padding:0} /* also outside a .pg: the printed cover */
+.bc h2{font-family:var(--hf);font-weight:var(--hw);letter-spacing:.14em;text-transform:uppercase;font-size:15px;color:var(--ac)}
+.bc .bsub{font-style:italic}
+.bc .bp{max-width:270px}.bc .bp:first-of-type{margin-top:10px}
+.bc .bed{margin-top:8px;font-family:var(--hf);font-size:9px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.bc .bseed{font-family:'DS Plex',monospace;font-size:8.5px;letter-spacing:.06em;line-height:1.6;opacity:.85}
+.bc .bfoot{margin-top:auto;display:flex;justify-content:space-between;font-family:var(--hf);font-size:9px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .cp dl{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 10px;font-family:var(--hf);font-size:10.5px;line-height:1.35}
 .cp dt{opacity:.68}.cp dd.sd{grid-column:1/-1;font-family:'DS Plex',monospace;font-size:8.8px;overflow-wrap:anywhere}
 
