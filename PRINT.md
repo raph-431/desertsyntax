@@ -15,7 +15,7 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 
 ## Files
 
-- `lib/config.js` — **the one place to edit**: contract + RPC (Base Sepolia now, same as `editions/index.html`), papers (Lulu product codes + print mode: `cream` = black on cream paper, `color` = the edition's background printed to the edge on white paper, 0.125 in bleed), countries offered, shipping levels, pricing (buffer, margin), Lulu environment.
+- `lib/config.js` — **the one place to edit**: contract + RPC (Base Sepolia now, same as `editions/index.html`), papers (Lulu product codes + print mode: `cream` = black on cream paper, `color` = the edition's background printed to the edge on white paper, 0.125 in bleed), countries offered, shipping levels, pricing (a flat book price plus Lulu's postage), Lulu environment.
 - The interior PDF carries no transparency and no raster images (checked over whole documents on 2026-12-01): Lulu flattens transparency, and on tinted (bleed) paper the flattened regions printed as darker boxes around the chapter figures, the footers and the plant. In print mode the renderer draws the figures as vector SVG, pre-mixes every opacity with the paper colour and uses solid motif tints (`flattenForPrint`, `svgCtx`, `motifCSS(..., flat)` in `book/src/book-renderer.js`; `flat` shadow in `plant2d.js`; `.print .bigw` in `book.css`). Keep it that way: no `opacity`, `rgba()`, gradients to transparent, CSS transforms on text or canvases in anything that prints.
 - `lib/render.js` — interior + cover PDFs from `editions/src` (the GENERATED copy of `book/`; run `node scripts/build.mjs --site ../website/editions` in `book/` after changing the book). Cover width comes from Lulu's cover-dimensions for the real page count. Page boxes fixed to the exact size with pdf-lib.
 - `lib/fulfill.js` — the steps after payment, each recorded on the order (`paid → rendering → rendered → placed → shipped`, or `failed` with the error).
@@ -35,7 +35,7 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 | `BLOB_READ_WRITE_TOKEN` | added automatically when a Blob store is connected to the project (Storage → Create → Blob) |
 | `SITE_URL` | `https://desertsyntax.com` (where Stripe sends people back) |
 | `ADMIN_TOKEN` | any long random string, for `/api/print/retry` |
-| optional | `PRINT_MARGIN_USD` (default 0), `PRINT_BUFFER` (0.04), `STRIPE_TAX=1` (Stripe Tax on, books tax code), `PRINT_CONTACT_EMAIL` (Lulu emails you instead of the buyer), `RPC_URL` |
+| optional | `PRINT_BOOK_USD` (the flat book price, default 15; the buyer pays it plus Lulu's postage), `STRIPE_TAX=1` (Stripe Tax on, books tax code), `PRINT_CONTACT_EMAIL` (Lulu emails you instead of the buyer), `RPC_URL` |
 
 ## Test locally (Stripe test mode + Lulu sandbox: no money, no prints)
 

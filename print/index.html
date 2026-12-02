@@ -112,7 +112,7 @@
     var keys = Object.keys(data.levels); if (keys.indexOf(level) < 0) level = keys[0];
     keys.forEach(function (k) {
       var L = data.levels[k], l = document.createElement('label'); l.className = 'opt';
-      l.innerHTML = '<input type="radio" name="level" value="' + k + '"' + (k === level ? ' checked' : '') + '><span>' + L.label + '</span><span class="p">' + money(L.totalCents) + '</span>';
+      l.innerHTML = '<input type="radio" name="level" value="' + k + '"' + (k === level ? ' checked' : '') + '><span>' + L.label + '</span><span class="p">' + money(L.shippingCents) + ' postage</span>';
       l.querySelector('input').onchange = function () { level = k; paintTotal(); }; box.appendChild(l);
     });
     paintTotal();
@@ -120,7 +120,7 @@
   // localhost only: the exact PDFs Lulu would get, without paying (api/print/preview.js)
   function paintPreview() { if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; var u = '/api/print/preview?seed=' + data.seed + '&variant=' + variant + '&part=';
     $('#pv-i').href = u + 'interior'; $('#pv-c').href = u + 'cover'; $('#preview').hidden = false; }
-  function paintTotal() { paintPreview(); var L = data.levels[level]; $('#total').textContent = money(L.totalCents) + ' total'; $('#pay').disabled = false; }
+  function paintTotal() { paintPreview(); var L = data.levels[level]; $('#total').textContent = money(L.totalCents) + ' total \u00b7 ' + money(L.bookCents) + ' + ' + money(L.shippingCents) + ' postage'; $('#pay').disabled = false; }
 
   $('#pay').onclick = function () {
     $('#pay').disabled = true; say('Preparing the payment…');
