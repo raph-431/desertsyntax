@@ -60,8 +60,6 @@
     .msg { font-size: 0.75rem; line-height: 1.7; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
     .msg .err { color: var(--pink); }
     .msg #acct:not(:empty)::before { content: " \00b7 "; }
-    .msg button.lnk { font: inherit; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; cursor: pointer; }
-    .msg button.lnk:hover, .msg button.lnk:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
     /* the panel: the cover sets the height; the five candidates fill that height beside it (sizeTiles in the script);
        hairlines above and below instead of a box */
     .pickr { display: grid; grid-template-columns: max-content 1fr; gap: 1.6rem; align-items: start; padding: 1.6rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -205,9 +203,9 @@
           </dl>
           <div class="acts">
             <div class="row"><button type="button" class="b" id="read">Read it</button><button type="button" class="b hot" id="mintbtn" disabled>Mint it (free)</button></div>
-            <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button>
+            <div class="row"><button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button><button type="button" class="b" id="connectbtn" title="Connect the wallet that minted, to find your editions">Connect wallet</button></div>
           </div>
-          <p class="msg"><span id="msg">Reading the contract…</span><span id="acct"></span><span id="findw"> · <button type="button" class="lnk" id="findmine" title="Connect the wallet that minted, to find your editions">find your editions</button></span></p>
+          <p class="msg"><span id="msg">Reading the contract…</span><span id="acct"></span></p>
           <div class="keep tracked">
             <div>seed <span id="e-seed"></span><button type="button" id="e-copyseed" title="Copy the full seed">copy</button></div>
             <div id="e-minted" hidden><a id="e-token" target="_blank" rel="noopener">token</a><span id="e-txw" hidden> · <a id="e-tx" target="_blank" rel="noopener">transaction</a></span> · <a id="e-link">page link</a><button type="button" id="e-copy" title="Copy this edition's link">copy</button></div>
@@ -322,7 +320,7 @@
   }
   function paintSale() { status(); } // the sale numbers are not shown on the page (removed 2026-12-01); the state drives the message
   function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; }
-  function paintAcct() { $('#acct').textContent = account ? 'wallet ' + short(account) : ''; $('#findw').hidden = !!account; }
+  function paintAcct() { $('#acct').textContent = account ? 'wallet ' + short(account) : ''; $('#connectbtn').hidden = !!account; }
   // the message under the actions, from the state of the sale and of the edition shown
   function status() {
     if (!sale || !cur) return;
@@ -515,7 +513,7 @@
     $('#ycount').textContent = MINE.length ? MINE.length + (MINE.length === 1 ? ' edition' : ' editions') + ' in wallet ' + short(account) : '';
     $('#yours').hidden = !MINE.length;
   }
-  $('#findmine').onclick = function () { connect().then(function () { findMine(true); }, function () {}); };
+  $('#connectbtn').onclick = function () { connect().then(function () { findMine(true); }, function () {}); };
   // go to an edition by its number
   $('#jump').onsubmit = function (ev) {
     ev.preventDefault(); var v = $('#jumpn').value; if (v === '') return; var id = BigInt(v);
