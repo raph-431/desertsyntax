@@ -81,6 +81,8 @@
 .cn a.xl i{flex:1;border-bottom:1px dotted currentColor;opacity:.4;transform:translateY(-3px)}
 .cn a.xl em{font-style:normal;font-family:var(--hf);font-size:10px;opacity:.7;min-width:1.6em;text-align:right}
 .in p{font-size:calc(var(--fs)*var(--fsk,1));line-height:var(--lh);margin:0 0 .8em;hyphens:auto}
+.dd{height:100%;padding-top:34%}
+.dd p{font-style:italic;font-size:calc(var(--fs)*1.08);line-height:calc(var(--lh)*1.08);max-width:88%;text-align:left}
 .in p.tbc{font-style:italic;opacity:.5}
 .cn ol{gap:6px;font-size:12px}
 .cn h3{font-family:var(--hf);font-size:9px;font-weight:var(--hw);letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:16px 0 7px}

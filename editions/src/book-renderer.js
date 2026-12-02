@@ -209,11 +209,11 @@ function frontHTML(ed,book){
   const intro=(book.intro||'').trim(), introBody=intro?intro.split(/\n\s*\n/).map(t=>/^[—–-]/.test(t.trim())?`<p class="sig">${em(t.trim())}</p>`:`<p>${em(t.trim())}</p>`).join(''):`<p class="tbc">Text to come.</p>`;
   const st=arts(storyHTML(ed,book)), mp=arts(mapsHTML(ed,book));
   const P=[
-   ['title',`<article class="pg fm title" data-page="i"><div class="mo"></div><div class="tp"><h1>Desert<br>Syntax</h1><p class="sub">a collaborative performance score<br>Marfa, Texas, ${book.date}</p><p class="ed">Edition ${ed.id}</p></div></article>`],
+   ['title',`<article class="pg fm title" data-page="i"><div class="mo"></div><div class="tp"><h1>Desert<br>Syntax</h1><p class="sub">a collaborative performance score by Æ/RA<br>Marfa, Texas, ${book.date}</p><p class="ed">Edition ${ed.id}</p></div></article>`],
    ['contents',null],
    ['intro',`<article class="pg fm prelude" data-page="i"><div class="mo"></div><div class="in"><h2>High Altitude</h2>${introBody}</div><footer class="fo"><span></span><span>i</span></footer></article>`,'High Altitude'],
    ['place',st[0],'Place, presence, threads'],['presence',st[1]],['region',mp[0],'Where it happened'],['town',mp[1],'Marfa'],['booth',arts(boothHTML(ed,book))[0],'Booth time vs. story time'],
-   ['blank',`<article class="pg fm blank" data-page="i" aria-label="Blank page"></article>`]];
+   ['dedication',`<article class="pg fm dedication" data-page="i" aria-label="Dedication"><div class="mo"></div><div class="dd"><p>To everyone who came by the booth and shared a word: these chapters belong to you.</p></div></article>`]]; // always the page facing chapter 1 (2026-12-02)
   const num=(h,r,k)=>h.replace(/data-page="[^"]*"/,`data-page="${r}" id="fm-${k}"`).replace(/<span>[ivx]+<\/span><\/footer>/,`<span>${r}</span></footer>`);
   const entry=(k,label,r)=>`<li><a class="xl" href="#${k}"><span>${label}</span><i></i><em>${r}</em></a></li>`;
   let rows='';P.forEach(([k,h,label],i)=>{ if(label) rows+=entry('fm-'+k,label,ROMAN[i]); });
@@ -230,7 +230,8 @@ function bookCSSVars(ed){ const P=ed.pal,T=ed.type,F=ed.fmt;
   return `--w:${F.w}px;--h:${F.h}px;--bg:${P.bg};--ink:${P.ink};--ac:${P.ac};--se:${P.se};--hf:${FAM[T.h]};--bf:${FAM[T.b]};--hw:${T.hw};--hi:${T.hi?'italic':'normal'};--hc:${T.hc?'uppercase':'none'};--hs:${T.hs}em;--lh:${T.lh};--fs:${T.fs}px;--al:${ed.align};`; }
 
 /* the introduction flows over as many pages as it needs; then the front matter is renumbered
-   and a blank page is added when needed so that chapter 1 always opens on a right-hand page */
+   and a blank page is added before the dedication when needed, so that the dedication faces
+   chapter 1 and chapter 1 always opens on a right-hand page */
 function paginateIntro(el){
   const first=el.querySelector('.pg.prelude'); if(!first) return; const orig=first.querySelector('.in').innerHTML;
   for(const k of [1,.96,.92]){ el.querySelectorAll('.pg.prelude.more').forEach(p=>p.remove()); first.querySelector('.in').innerHTML=orig; el.querySelectorAll('.pg.prelude').forEach(p=>p.style.setProperty('--fsk',k));
@@ -260,7 +261,8 @@ function renumberFront(el,print){
   const off=el.querySelector('.pg.cover')?1:0, all=[...el.querySelectorAll('.pg')], c1=all.findIndex(p=>p.id==='ch-1'); if(c1<0) return;
   all.slice(off,c1).filter(p=>p.classList.contains('blank')).forEach(p=>p.remove());
   const now=[...el.querySelectorAll('.pg')]; let front=now.slice(off,now.findIndex(p=>p.id==='ch-1'));
-  if(front.length%2===(print?1:0)){ const b=document.createElement('article'); b.className='pg fm blank'; b.setAttribute('aria-label','Blank page'); el.querySelector('#ch-1').before(b); front.push(b); }
+  if(front.length%2===(print?1:0)){ const b=document.createElement('article'); b.className='pg fm blank'; b.setAttribute('aria-label','Blank page'); (el.querySelector('.pg.dedication')||el.querySelector('#ch-1')).before(b);
+    const again=[...el.querySelectorAll('.pg')]; front=again.slice(off,again.findIndex(p=>p.id==='ch-1')); }
   front.forEach((p,i)=>{ const r=ROMAN[i]; p.dataset.page=r; const sp=p.querySelectorAll('.fo span'); if(sp.length>1) sp[sp.length-1].textContent=r; });
   el.querySelectorAll('.cn a.xl[href^="#fm-"]').forEach(a=>{ const t=el.querySelector(a.getAttribute('href')), em=a.querySelector('em'); if(t&&em&&t.classList.contains('fm')&&front.includes(t)) em.textContent=t.dataset.page; });
 }
