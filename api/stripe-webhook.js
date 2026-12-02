@@ -19,8 +19,8 @@ export async function POST(request) {
     if (session.payment_status !== 'paid') return new Response('not paid yet');
     const existing = await getOrder(session.id);
     if (existing && existing.status !== 'failed') return new Response('already handled'); // Stripe may send the same event twice
-    await saveOrder(session.id, { status: 'paid', amount: session.amount_total, currency: session.currency });
-    waitUntil(fulfill(session).catch(e => console.error('fulfill', session.id, e)));
+    const rec = await saveOrder(session.id, { status: 'paid', amount: session.amount_total, currency: session.currency }, existing || undefined);
+    waitUntil(fulfill(session, rec).catch(e => console.error('fulfill', session.id, e)));
   }
   return new Response('ok');
 }
