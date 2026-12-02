@@ -1,15 +1,14 @@
 // GET /api/print/preview?seed=0x… | token=N  &variant=cream|color  &part=interior|cover  &key=<ADMIN_TOKEN>
 // The exact PDF the print flow would send to Lulu, without paying. For checking print against the screen edition.
-// Open on localhost without a key; on the deployed site the key is required.
-import { VARIANTS, SITE } from '../../lib/config.js';
+// Open without a key when run by scripts/dev.mjs; on Vercel the key is required (decided by VERCEL, never by SITE_URL).
+import { VARIANTS, ON_VERCEL } from '../../lib/config.js';
 import { resolveSeed } from '../../lib/chain.js';
 import { coverSize } from '../../lib/lulu.js';
 import { render } from '../../lib/render.js';
 
 export async function GET(request) {
   const q = new URL(request.url).searchParams;
-  const local = /localhost|127\.0\.0\.1/.test(SITE);
-  if (!local && (!process.env.ADMIN_TOKEN || q.get('key') !== process.env.ADMIN_TOKEN)) return new Response('no', { status: 401 });
+  if (ON_VERCEL && (!process.env.ADMIN_TOKEN || q.get('key') !== process.env.ADMIN_TOKEN)) return new Response('no', { status: 401 });
   const v = VARIANTS[q.get('variant') || 'cream']; if (!v) return new Response('unknown variant', { status: 400 });
   const part = q.get('part') === 'cover' ? 'cover' : 'interior';
   try {

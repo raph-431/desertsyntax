@@ -44,7 +44,8 @@
       var at = order.indexOf(j.status === 'rendered' ? 'rendering' : j.status);
       document.querySelectorAll('#steps li').forEach(function (li) { var i = order.indexOf(li.dataset.s); li.className = i < at || j.status === 'shipped' ? 'done' : i === at ? 'now' : ''; });
       var n = document.getElementById('note');
-      n.textContent = j.status === 'failed' ? 'Your order is held for a moment; we are on it and will email you.' : (j.label || '');
+      n.textContent = j.status === 'failed' ? 'Your order is held for a moment; we are on it. If you have not heard from us within a day, write to ' + (j.contact || 'us') + '.' : (j.label || '');
+      if (j.contact && !document.getElementById('cl')) { var c = document.createElement('p'); c.id = 'cl'; c.innerHTML = 'Questions about this order: <a href="mailto:' + j.contact + '">' + j.contact + '</a>. Keep this page\u2019s link; it names your order.'; document.querySelector('main').appendChild(c); }
       if (j.tracking && j.tracking.length) n.innerHTML = 'Tracking: ' + j.tracking.map(function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u.replace(/^https?:\/\//, '').slice(0, 40) + '</a>'; }).join(' · ');
       if (j.status !== 'shipped') setTimeout(tick, j.status === 'placed' ? 30000 : 4000);
     }).catch(function () { setTimeout(tick, 8000); });

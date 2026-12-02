@@ -1,6 +1,6 @@
 // GET /api/print/quote?seed=0x…  or  ?token=12   &variant=cream&country=US
 // → the seed and, per shipping level, what the buyer pays. Any edition can be printed, minted or not.
-import { VARIANTS, COUNTRIES, LEVELS, PRICING } from '../../lib/config.js';
+import { VARIANTS, COUNTRIES, LEVELS, PRICING, CONTACT, ON_VERCEL } from '../../lib/config.js';
 import { resolveSeed } from '../../lib/chain.js';
 import { quote } from '../../lib/lulu.js';
 import { priceFor } from '../../lib/price.js';
@@ -20,12 +20,12 @@ export async function GET(request) {
       if (lq) levels[level] = { label: LEVELS[level], ...priceFor(lq) };
     }
     if (!Object.keys(levels).length) return json({ error: 'Lulu does not ship this book there' }, 422);
-    return json({ seed, tokenId, variant, country, currency: 'usd', levels,
+    return json({ seed, tokenId, variant, country, currency: 'usd', levels, contact: CONTACT,
       variants: Object.fromEntries(Object.entries(VARIANTS).map(([k, x]) => [k, x.label])),
       countries: Object.fromEntries(Object.entries(COUNTRIES).map(([k, x]) => [k, x.name])) });
   } catch (e) {
     if (e.status === 400 || e.status === 404) return json({ error: e.message }, e.status);
     console.error(e);
-    return json({ error: 'could not price the book right now' + (/localhost/.test(process.env.SITE_URL || '') ? ` (${e.message})` : '') }, 502);
+    return json({ error: 'could not price the book right now' + (ON_VERCEL ? '' : ` (${e.message})`) }, 502);
   }
 }

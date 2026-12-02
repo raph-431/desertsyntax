@@ -9,6 +9,7 @@ A holder of a Desert Syntax edition orders a printed copy at `/print/?token=N`: 
 Stripe ─────────▶ POST /api/stripe-webhook ───────────── paid → render (headless Chromium) → Blob → Lulu job
 Lulu ───────────▶ POST /api/lulu-webhook ─────────────── status + tracking on the order
 /print/thanks.html ─ GET /api/print/status ───────────── where the order is
+admin ──────────▶ GET  /api/print/orders[?status=failed] ─ every order and its status, newest first (Bearer ADMIN_TOKEN)
 admin ──────────▶ POST /api/print/retry?s=… ──────────── re-run a failed fulfilment (Bearer ADMIN_TOKEN)
 admin ──────────▶ GET  /api/print/preview?seed=…&variant=…&part=interior|cover ─ the exact print PDF, no payment (&key=ADMIN_TOKEN when deployed)
 ```
@@ -34,8 +35,11 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 | `LULU_ENV` | unset = sandbox; `production` for real prints |
 | `BLOB_READ_WRITE_TOKEN` | added automatically when a Blob store is connected to the project (Storage → Create → Blob) |
 | `SITE_URL` | `https://desertsyntax.com` (where Stripe sends people back) |
-| `ADMIN_TOKEN` | any long random string, for `/api/print/retry` |
-| optional | `PRINT_BOOK_USD` (the flat book price, default 15; the buyer pays it plus Lulu's postage), `STRIPE_TAX=1` (Stripe Tax on, books tax code), `PRINT_CONTACT_EMAIL` (Lulu emails you instead of the buyer), `RPC_URL` |
+| `ADMIN_TOKEN` | any long random string, for `/api/print/orders`, `/api/print/retry` and the deployed `/api/print/preview` |
+| `PRINT_CONTACT_EMAIL` | the studio address buyers see on the order and thanks pages (refunds, questions); Lulu also sends its job emails there instead of to the buyer |
+| optional | `PRINT_BOOK_USD` (the flat book price, default 15; the buyer pays it plus Lulu's postage), `STRIPE_TAX=1` (Stripe Tax on, books tax code; off by decision of 2026-12-02), `RPC_URL` |
+
+`VERCEL` (set by Vercel itself) is what tells the code it is deployed: the preview route then demands the key and error details stay out of responses. `scripts/dev.mjs` never sets it.
 
 ## Test locally (Stripe test mode + Lulu sandbox: no money, no prints)
 
@@ -45,15 +49,24 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 4. `node --env-file=.env scripts/dev.mjs`, open `http://localhost:3000/print/?token=0` with the wallet that holds token 0 on Base Sepolia, pay with card `4242 4242 4242 4242`, any future date, any CVC.
 5. The thanks page follows the order; the job appears in the Lulu sandbox dashboard.
 
-## Go live
+## Go live (plan of 2026-12-02; state then: functions deployed but unconfigured, no webhooks registered anywhere, Stripe account not activated)
 
-1. Deploy (the static pages are unchanged; `api/` and `package.json` turn on Vercel Functions). `vercel.json` gives the two rendering routes 2 GB and 300 s.
-2. Stripe → Developers → Webhooks → Add endpoint `https://desertsyntax.com/api/stripe-webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`; put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-3. `LULU_KEY=… LULU_SECRET=… node scripts/lulu-webhook.mjs https://desertsyntax.com/api/lulu-webhook` (once per Lulu environment).
-4. When everything works in test: live Stripe keys, live Lulu keys + `LULU_ENV=production`, and the editions contract on Base mainnet in both `lib/config.js` and `editions/index.html`.
+**Phase 2 — configure the test deployment (Vercel → Project → Settings → Environment Variables, then redeploy)**
 
-Vercel's Hobby plan is for non-commercial use; selling books means the Pro plan (or Blob on Cloudflare R2 instead).
+1. `SITE_URL=https://desertsyntax.com`, `ADMIN_TOKEN`, `PRINT_CONTACT_EMAIL`, `STRIPE_SECRET_KEY` (`sk_test_…`), `LULU_KEY` + `LULU_SECRET` (sandbox), `LULU_ENV` unset. Blob is already connected.
+2. Stripe (test mode) → Developers → Webhooks → Add endpoint `https://desertsyntax.com/api/stripe-webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`; its signing secret → `STRIPE_WEBHOOK_SECRET`; redeploy.
+3. `node --env-file=.env scripts/lulu-webhook.mjs https://desertsyntax.com/api/lulu-webhook` (sandbox keys).
+4. Vercel plan: Pro. Hobby is for non-commercial use, and the render routes need 2 GB and up to 300 s (`vercel.json`).
+
+**Phase 3 — rehearsal on the deployed site**: one test-card order per paper for an unminted seed; watch `GET /api/print/orders` go `paid → rendering → rendered → placed`, the job appear in the Lulu sandbox, and check the Blob PDFs (no transparency, no raster). Then force a failure (for example a wrong `LULU_KEY` for a minute) and `POST /api/print/retry?s=…`.
+
+**Phase 4 — live**
+
+1. Stripe: activate the account; live webhook endpoint with the same two events; `STRIPE_SECRET_KEY=sk_live_…` and the live `STRIPE_WEBHOOK_SECRET`.
+2. Lulu: production API keys (developers.lulu.com), a payment method on the Lulu account (Lulu bills each job to you), `LULU_KEY`/`LULU_SECRET` (production), `LULU_ENV=production`, then the webhook script once more with those keys.
+3. One real order to your own address as the final proof (it also confirms the renderer v3 transparency fix on paper).
+4. Independently: the editions contract on Base mainnet in both `lib/config.js` and `editions/index.html` (Step 9 of the chain plan). Seed orders do not depend on it; token orders read whatever chain `config.js` names.
 
 ## If something fails after payment
 
-The order shows `failed` with the error in `orders/<session>.json` (Vercel → Storage → Blob). Fix the cause, then `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" https://desertsyntax.com/api/print/retry?s=cs_…`. If it cannot be printed, refund from the Stripe dashboard.
+`curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://desertsyntax.com/api/print/orders?status=failed"` lists them with the error (no email is sent: decided 2026-12-02; check after a sale). Fix the cause, then `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "https://desertsyntax.com/api/print/retry?s=cs_…"`. A retry is refused while a run is in progress (rendering/rendered, touched in the last ten minutes) and once a Lulu job exists, so a duplicate webhook delivery or an eager retry never places a second job. If it cannot be printed, refund from the Stripe dashboard and write to the buyer (the address is on the Stripe session). Refund rule shown to buyers: made to order, no returns for a change of mind; reprint or full refund if Lulu cannot print it or the book arrives damaged or misprinted.
