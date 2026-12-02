@@ -234,7 +234,7 @@
 <div id="reader" hidden>
   <div id="stage" data-view="read"><div id="bk"></div></div>
   <div id="hud">
-    <div class="hl"><button type="button" id="back">&larr; Back</button><span id="rtitle"></span></div>
+    <div class="hl"><button type="button" id="back">&larr; Back</button><span id="rtitle"></span><button type="button" id="another" hidden title="Draw a new seed and open that edition at this chapter">Generate another</button></div>
     <div class="hc"><button type="button" id="prev" aria-label="Previous page">&larr;</button><span id="pos"></span><button type="button" id="next" aria-label="Next page">&rarr;</button><button type="button" id="all" aria-pressed="false">All pages</button></div>
     <div class="hr"><button type="button" id="printorder" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button><button type="button" id="mintthis" hidden>Mint it (free)</button></div>
   </div>
@@ -564,14 +564,33 @@
   var readerTitle = '';
   function openReader() {
     if (!cur) return;
+    reader.hidden = false; document.body.style.overflow = 'hidden';
+    renderReader(0);
+  }
+  // the reader shows the current edition; `at` is where to open: a page index, or a chapter's id ("ch-12") so that
+  // "Generate another" lands on the same chapter whatever the new book's front matter and continuation pages do
+  function renderReader(at) {
     readerTitle = cur.id === null ? 'edition ' + cur.ed.id : 'edition #' + cur.id;
-    $('#mintthis').hidden = cur.id !== null || !(sale && sale.open);
-    ed = cur.ed; ready = false; idx = 0; view = 'read'; stage.dataset.view = 'read'; bk.innerHTML = ''; pgs = [];
+    $('#mintthis').hidden = cur.id !== null || !(sale && sale.open); $('#another').hidden = cur.id !== null;
+    ed = cur.ed; ready = false; view = 'read'; stage.dataset.view = 'read'; bk.innerHTML = ''; pgs = [];
     reader.style.setProperty('--tbl', 'color-mix(in srgb,' + ed.pal.bg + ' 58%,' + ed.pal.ink + ')'); reader.style.setProperty('--hud', ed.pal.bg);
     $('#rtitle').textContent = readerTitle + (cur.id === null ? '' : ' \u00b7 ' + ed.id); $('#pos').textContent = '…';
-    reader.hidden = false; document.body.style.overflow = 'hidden';
-    loadFonts().then(function () { DS.renderBook(bk, ed, B, DV); vars = bk.getAttribute('style') || ''; pgs = [].slice.call(bk.querySelectorAll('.pg')); ready = true; layout(); });
+    var mine = ed;
+    loadFonts().then(function () { if (ed !== mine || reader.hidden) return; DS.renderBook(bk, ed, B, DV); vars = bk.getAttribute('style') || ''; pgs = [].slice.call(bk.querySelectorAll('.pg')); var i = typeof at === 'string' ? pgs.findIndex(function (p) { return p.id === at; }) : -1;
+      idx = i >= 0 ? i : Math.max(0, Math.min(pgs.length - 1, +at || 0)); ready = true; layout(); });
   }
+  // the chapter the reader is on: the page itself, or the chapter a continuation page belongs to; else the page index
+  function readerPlace() {
+    for (var i = idx; i >= 0; i--) { var p = pgs[i]; if (!p) break; if (p.id && p.id.indexOf('ch-') === 0) return p.id; if (!p.classList.contains('more')) break; }
+    return idx;
+  }
+  // a new seed, read from the same page: the new edition takes the old one's slot among the five, and the panel follows
+  $('#another').onclick = function () {
+    if (!cur || cur.id !== null || !ready) return;
+    var old = cur.seed, nx = randomSeed(), at = readerPlace();
+    var cell = document.querySelector('#pgrid .cell[data-seed="' + old + '"]'); if (cell) cell.replaceWith(previewCell(nx));
+    select(nx); renderReader(at);
+  };
   function closeReader() { reader.hidden = true; document.body.style.overflow = ''; bk.innerHTML = ''; pgs = []; ready = false; }
   stage.addEventListener('click', function (ev) {
     var a = ev.target.closest('a.xl'); if (a) { ev.preventDefault(); var i = pgs.findIndex(function (p) { return p.id === a.getAttribute('href').slice(1); }); if (i >= 0) go(i); return; }
