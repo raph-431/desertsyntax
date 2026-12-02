@@ -60,6 +60,8 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 
 **Phase 3 — rehearsal on the deployed site**: one test-card order per paper for an unminted seed; watch `GET /api/print/orders` go `paid → rendering → rendered → placed`, the job appear in the Lulu sandbox, and check the Blob PDFs (no transparency, no raster). Then force a failure (for example a wrong `LULU_KEY` for a minute) and `POST /api/print/retry?s=…`.
 
+Done 2026-12-02 (Hobby plan, Stripe sandbox, Lulu sandbox): two cream orders went paid → placed in eight seconds each (jobs 373967 and 373970, 46 and 54 pages, interiors transparency-free), Lulu's status webhook moved the second to `UNPAID` on its own. Found and fixed on the way: the Lulu signature check crashed on every signed request, and Blob's stale reads after an overwrite lost a step of the record (see `lib/orders.js`). The forced failure and retry were skipped by decision; `api/print/retry.js` has only run locally.
+
 **Phase 4 — live**
 
 1. Stripe: activate the account; live webhook endpoint with the same two events; `STRIPE_SECRET_KEY=sk_live_…` and the live `STRIPE_WEBHOOK_SECRET`.
