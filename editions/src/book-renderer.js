@@ -227,8 +227,8 @@ function backHTML(ed,book){
 }
 const FAM={cabin:"'DS Cabin',sans-serif",bodoni:"'DS Bodoni',serif",plex:"'DS Plex',monospace"};
 /* the back cover: the last leaf on screen, and the back of the printed cover spread (website/lib/render.js uses backCoverInner) */
-function backCoverInner(ed,book){ const seed=ed.seed.slice(2).match(/.{16}/g).join('<br>');
-  return `<div class="bc"><h2>Desert Syntax</h2><p class="bsub">a collaborative performance score</p><p class="bp">Thirty-one chapters, each begun from a single word given by a visitor to the booth and written live, in one afternoon in Marfa, Texas, on ${book.date}.</p><p class="bp">This book is one edition among many possible: the text is shared, the rendering is set by a seed.</p><p class="bed">Edition ${ed.id}</p><p class="bseed">${seed}</p><p class="bfoot"><span>æther &amp; rapha</span><span>Æ/RA (2026)</span></p></div>`; }
+function backCoverInner(ed,book){
+  return `<div class="bc"><h2>Desert Syntax</h2><p class="bsub">a collaborative performance score</p><p class="bp">Thirty-one chapters, each begun from a single word given by a visitor to the booth and written live, in one afternoon in Marfa, Texas, on ${book.date}.</p><p class="bp">This book is one edition among many possible: the text is shared, the rendering is set by a seed.</p><p class="bed">Edition ${ed.id}</p><p class="bseed nb">${ed.seed.slice(2)}</p><p class="bfoot">Æ/RA (2026)</p></div>`; }
 function backCoverHTML(ed,book){ return `<article class="pg fm back" data-page="back" aria-label="Back cover">${backCoverInner(ed,book)}</article>`; }
 function bookCSSVars(ed){ const P=ed.pal,T=ed.type,F=ed.fmt;
   return `--w:${F.w}px;--h:${F.h}px;--bg:${P.bg};--ink:${P.ink};--ac:${P.ac};--se:${P.se};--hf:${FAM[T.h]};--bf:${FAM[T.b]};--hw:${T.hw};--hi:${T.hi?'italic':'normal'};--hc:${T.hc?'uppercase':'none'};--hs:${T.hs}em;--lh:${T.lh};--fs:${T.fs}px;--al:${ed.align};`; }
@@ -292,11 +292,15 @@ function bookFit(el){ const pages=[...el.querySelectorAll('.pg:not(.fm)')], allo
   const count=()=>pages.filter(overflows).length;
   while(k>.80&&count()>allow){ k=+(k-.01).toFixed(2); el.style.setProperty('--fit',k); }
   el.dataset.fit=k.toFixed(2); pages.forEach(pg=>{ pg.dataset.over=overflows(pg)?'1':''; }); }
-/* the title page's subtitle line never breaks: tighten its letter-spacing first, then its size, until it fits the column */
-function fitTitleLines(el){ el.querySelectorAll('.tp .sub .nb').forEach(s=>{ const box=s.parentElement; s.style.letterSpacing=''; s.style.fontSize='';
-  const fits=()=>s.getBoundingClientRect().width<=box.getBoundingClientRect().width+.5;
-  let ls=.06; while(!fits()&&ls>0){ ls=+(ls-.01).toFixed(2); s.style.letterSpacing=ls+'em'; }
-  let fs=12; while(!fits()&&fs>8.5){ fs=+(fs-.25).toFixed(2); s.style.fontSize=fs+'px'; } }); }
+/* lines marked .nb never break (the title page's subtitle, the seed on the back cover): tighten the letter-spacing
+   first, then the size, down to 60% of it, until the line fits its column. Also run by website/lib/render.js on the printed cover. */
+function fitLines(el){ el.querySelectorAll('.nb').forEach(s=>{ const box=s.parentElement; s.style.letterSpacing=''; s.style.fontSize='';
+  const cs=getComputedStyle(s), fs0=parseFloat(cs.fontSize), ls0=cs.letterSpacing==='normal'?0:parseFloat(cs.letterSpacing)/fs0;
+  const tw=()=>{ const r=document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width; }; // the text's own width (a flex item or inline-block box can be as wide as its column while its text runs past it)
+  const fits=()=>tw()<=box.getBoundingClientRect().width+.5;
+  let ls=ls0; while(!fits()&&ls>0){ ls=Math.max(0,+(ls-.01).toFixed(2)); s.style.letterSpacing=ls+'em'; }
+  let fs=fs0; while(!fits()&&fs>fs0*.6){ fs=+(fs-.25).toFixed(2); s.style.fontSize=fs+'px'; } }); }
+const fitTitleLines=fitLines;
 function renumberChapters(el){ let n=0; el.querySelectorAll('.pg:not(.fm)').forEach(pg=>{ n++; pg.dataset.page=String(n); const f=pg.querySelector('.fo span:last-child'); if(f) f.textContent=String(n); }); }
 function flowChapters(el){
   const over=overflows;
@@ -416,5 +420,5 @@ function overflows(pg){ const fo=pg.querySelector('.fo').getBoundingClientRect()
   if(bt&&bt.offsetParent!==null){ const b=bt.getBoundingClientRect(); if(b.bottom>fo+4||(tx&&tx.getBoundingClientRect().bottom>b.top-4)) return true; }
   if(bw&&bw.offsetParent!==null&&bw.getBoundingClientRect().bottom>fo+4) return true;
   return false; }
-root.DSBook={printEdition,bookCSSVars,TERMS,termIndex,PALETTES,FORMATS,TYPES,GRAMMARS,COMPS,MOTIFS,edition,coverSVG,backCoverInner,plan,renderBook};
+root.DSBook={printEdition,bookCSSVars,TERMS,termIndex,PALETTES,FORMATS,TYPES,GRAMMARS,COMPS,MOTIFS,edition,coverSVG,backCoverInner,fitLines,plan,renderBook};
 })(typeof window!=='undefined'?window:globalThis);
