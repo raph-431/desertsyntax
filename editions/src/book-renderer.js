@@ -23,7 +23,7 @@ const TYPES = [
 ];
 const GRAMMARS = [['classic','ledger'],['ledger','spine'],['classic','footing'],['ceremony','classic'],['ghost','classic'],['ledger','footing'],['spine','ceremony'],['ghost','ledger']];
 const MOTIFS = ['none','none','dust','wash','dust']; // strata, hatch and grid were retired on 2026-12-02
-const COMPS = ["ocotillo", "pulses", "sheds", "lights", "mesa", "tower", "billboard", "shimmer", "fence", "windmill", "strata", "horizon", "stones", "highway", "ocofan"];
+const COMPS = ["ocotillo", "pulses", "sheds", "lights", "mesa", "tower", "billboard", "shimmer", "windmill", "strata", "horizon", "stones", "highway", "ocofan"];
 
 const bytesOf = s => { const h=s.replace(/^0x/,'').padStart(64,'0'); const a=[]; for(let i=0;i<64;i+=2) a.push(parseInt(h.substr(i,2),16)); return a; };
 function sfc32(a,b,c,d){ return function(){ a|=0;b|=0;c|=0;d|=0; const t=(a+b|0)+d|0; d=d+1|0; a=b^b>>>9; b=c+(c<<3)|0; c=(c<<21|c>>>11); c=c+t|0; return (t>>>0)/4294967296; }; }
