@@ -209,7 +209,7 @@ function frontHTML(ed,book){
   const intro=(book.intro||'').trim(), introBody=intro?intro.split(/\n\s*\n/).map(t=>/^[—–-]/.test(t.trim())?`<p class="sig">${em(t.trim())}</p>`:`<p>${em(t.trim())}</p>`).join(''):`<p class="tbc">Text to come.</p>`;
   const st=arts(storyHTML(ed,book)), mp=arts(mapsHTML(ed,book));
   const P=[
-   ['title',`<article class="pg fm title" data-page="i"><div class="mo"></div><div class="tp"><h1>Desert<br>Syntax</h1><p class="sub">a collaborative performance score by Æ/RA<br>Marfa, Texas, ${book.date}</p><p class="ed">Edition ${ed.id}</p></div></article>`],
+   ['title',`<article class="pg fm title" data-page="i"><div class="mo"></div><div class="tp"><h1>Desert<br>Syntax</h1><p class="sub"><span class="nb">a collaborative performance score by Æ/RA</span><br>Marfa, Texas, ${book.date}</p><p class="ed">Edition ${ed.id}</p></div></article>`],
    ['contents',null],
    ['intro',`<article class="pg fm prelude" data-page="i"><div class="mo"></div><div class="in"><h2>High Altitude</h2>${introBody}</div><footer class="fo"><span></span><span>i</span></footer></article>`,'High Altitude'],
    ['place',st[0],'Place, presence, threads'],['presence',st[1]],['region',mp[0],'Where it happened'],['town',mp[1],'Marfa'],['booth',arts(boothHTML(ed,book))[0],'Booth time vs. story time'],
@@ -288,6 +288,11 @@ function bookFit(el){ const pages=[...el.querySelectorAll('.pg:not(.fm)')], allo
   const count=()=>pages.filter(overflows).length;
   while(k>.80&&count()>allow){ k=+(k-.01).toFixed(2); el.style.setProperty('--fit',k); }
   el.dataset.fit=k.toFixed(2); pages.forEach(pg=>{ pg.dataset.over=overflows(pg)?'1':''; }); }
+/* the title page's subtitle line never breaks: tighten its letter-spacing first, then its size, until it fits the column */
+function fitTitleLines(el){ el.querySelectorAll('.tp .sub .nb').forEach(s=>{ const box=s.parentElement; s.style.letterSpacing=''; s.style.fontSize='';
+  const fits=()=>s.getBoundingClientRect().width<=box.getBoundingClientRect().width+.5;
+  let ls=.06; while(!fits()&&ls>0){ ls=+(ls-.01).toFixed(2); s.style.letterSpacing=ls+'em'; }
+  let fs=12; while(!fits()&&fs>8.5){ fs=+(fs-.25).toFixed(2); s.style.fontSize=fs+'px'; } }); }
 function renumberChapters(el){ let n=0; el.querySelectorAll('.pg:not(.fm)').forEach(pg=>{ n++; pg.dataset.page=String(n); const f=pg.querySelector('.fo span:last-child'); if(f) f.textContent=String(n); }); }
 function flowChapters(el){
   const over=overflows;
@@ -327,6 +332,7 @@ function renderBook(el,ed,book,DV,opts){
   // the total width is the same on both sides. Set again once the front matter is final (a blank page may be added).
   const sides=()=>[...el.querySelectorAll('.pg')].forEach((p,i)=>{ p.classList.remove('recto','verso'); p.classList.add(i%2?'verso':'recto'); });
   if(ed.fmt.print) sides();
+  fitTitleLines(el); // after sides(): the title page's column has its print margins by then
   paginateIntro(el); renumberFront(el,!!ed.fmt.print);
   if(!ed.fmt.print){ bookFit(el); flowChapters(el); renumberChapters(el); return pages; }
   // print: a chapter that does not fit continues on the next page (books stay under 60 pages)
