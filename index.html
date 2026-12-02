@@ -78,7 +78,7 @@
     .count .state { font-size: 1.1rem; letter-spacing: 0.04em; }
     .count[data-mode="count"] .state, .count:not([data-mode="count"]) .digits { display: none; }
 
-    /* ---- the two dates on a vertical rule ---- */
+    /* ---- the two dates on a vertical rule (the book release first, the performance below it) ---- */
     .line { position: relative; padding-left: 2rem; display: flex; flex-direction: column; gap: 2.5rem; }
     .line::before { content: ""; position: absolute; left: 0.3rem; top: 0.6rem; bottom: 0.6rem; width: 1px; background: var(--rule); }
     .stop { position: relative; display: flex; flex-direction: column; gap: 0.5rem; cursor: pointer; }
@@ -183,17 +183,17 @@
   </div>
 
   <div class="line">
-    <div class="stop" id="stop-0" tabindex="0">
-      <span class="day">24 October 2026</span>
-      <span class="meta">11:00 AM – 3:00 PM · Marfa, TX</span>
-      <h2>The Live Performance</h2>
-      <p class="body">Join us at The Artist Fair during Art Blocks Weekend. Stop by the Bureau of Desert Syntax to pick up a prompt bookmark, submit your words, and co-author the Desert Syntax book in real time as paragraphs go live onchain.</p>
-    </div>
     <div class="stop" id="stop-1" tabindex="0">
       <span class="day">10 December 2026</span>
       <span class="meta">Onchain · Free to mint</span>
       <h2>The Book Release</h2>
       <p class="body">The 31 chapters written in Marfa release as a fully generative edition, complete with an introduction and a visual map of the text. Each seed sets a distinct cover, palette, type, and visual grammar. Mint it free onchain, order a printed copy, or both!</p>
+    </div>
+    <div class="stop" id="stop-0" tabindex="0">
+      <span class="day">24 October 2026</span>
+      <span class="meta">11:00 AM – 3:00 PM · Marfa, TX</span>
+      <h2>The Live Performance</h2>
+      <p class="body">Join us at The Artist Fair during Art Blocks Weekend. Stop by the Bureau of Desert Syntax to pick up a prompt bookmark, submit your words, and co-author the Desert Syntax book in real time as paragraphs go live onchain.</p>
     </div>
   </div>
 
