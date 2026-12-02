@@ -60,6 +60,8 @@
     .msg { font-size: 0.75rem; line-height: 1.7; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
     .msg .err { color: var(--pink); }
     .msg #acct:not(:empty)::before { content: " \00b7 "; }
+    .msg button.lnk { font: inherit; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; cursor: pointer; }
+    .msg button.lnk:hover, .msg button.lnk:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
     /* the panel: the cover sets the height; the five candidates fill that height beside it (sizeTiles in the script);
        hairlines above and below instead of a box */
     .pickr { display: grid; grid-template-columns: max-content 1fr; gap: 1.6rem; align-items: start; padding: 1.6rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -101,8 +103,12 @@
     .cell .ac { display: flex; gap: 0.9rem; }
     .cell .ac button { font: inherit; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; cursor: pointer; }
     .cell .ac button:hover, .cell .ac button:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
-    .sec .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+    .sec .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
     .sec .head h2 { margin: 0; }
+    .sec .head .jump { margin-left: auto; display: flex; align-items: baseline; gap: 0.5rem; }
+    .jump input { font: inherit; font-size: 0.7rem; width: 5ch; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+    .jump input::-webkit-inner-spin-button, .jump input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .jump input:focus { outline: none; border-bottom-color: var(--pink); }
 
     .colophon { margin-top: 2rem; text-align: center; color: var(--muted); }
     .colophon .cl { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; line-height: 2; }
@@ -201,18 +207,24 @@
             <div class="row"><button type="button" class="b" id="read">Read it</button><button type="button" class="b hot" id="mintbtn" disabled>Mint it (free)</button></div>
             <button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button>
           </div>
-          <p class="msg"><span id="msg">Reading the contract…</span><span id="acct"></span></p>
+          <p class="msg"><span id="msg">Reading the contract…</span><span id="acct"></span><span id="findw"> · <button type="button" class="lnk" id="findmine" title="Connect the wallet that minted, to find your editions">find your editions</button></span></p>
           <div class="keep tracked">
             <div>seed <span id="e-seed"></span><button type="button" id="e-copyseed" title="Copy the full seed">copy</button></div>
             <div id="e-minted" hidden><a id="e-token" target="_blank" rel="noopener">token</a><span id="e-txw" hidden> · <a id="e-tx" target="_blank" rel="noopener">transaction</a></span> · <a id="e-link">page link</a><button type="button" id="e-copy" title="Copy this edition's link">copy</button></div>
+            <div id="e-save" hidden>to come back to it later: save the page link, or connect this wallet again</div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
+  <section class="sec" id="yours" hidden>
+    <div class="head"><h2>Your editions</h2><span class="tracked" id="ycount"></span></div>
+    <div class="grid" id="ygrid"></div>
+  </section>
+
   <section class="sec" id="minted" hidden>
-    <div class="head"><h2>Already minted</h2><span class="tracked" id="mcount"></span></div>
+    <div class="head"><h2>Already minted</h2><span class="tracked" id="mcount"></span><form class="jump tracked" id="jump"><label for="jumpn">edition #</label><input id="jumpn" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></form></div>
     <div class="grid" id="mgrid"></div>
   </section>
 
@@ -252,7 +264,9 @@
     mint: '0xadf2cead',          // EditionMinter.mint(bytes32 seed) -> uint256 tokenId
     sale: '0x6ad1fe02',          // EditionMinter.sale() -> (bool open, uint256 minted, uint256 cap, bool paused, bool isMinter, bool isSeedSource)
     available: '0x6932854f',     // EditionMinter.available(bytes32 seed) -> bool
-    tokenParam: '0x6bd39222'     // token.tokenParam(uint256 id, bytes32 key) -> (bytes32 value, bool isHash, bool isSet)
+    tokenParam: '0x6bd39222',    // token.tokenParam(uint256 id, bytes32 key) -> (bytes32 value, bool isHash, bool isSet)
+    balanceOf: '0x70a08231',     // token.balanceOf(address) -> uint256
+    ownerOf: '0x6352211e'        // token.ownerOf(uint256 id) -> address (reverts when not minted)
   };
   var TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
   var SEED_KEY = '0x' + '7365656400000000000000000000000000000000000000000000000000000000'; // "seed" as bytes32
@@ -274,6 +288,16 @@
       .then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error.message || 'rpc error'); return j.result; });
   }
   function call(to, data) { return rpc('eth_call', [{ to: to, data: data }, 'latest']); }
+  // several eth_calls in one JSON-RPC batch; a call that failed (reverted) gives null in its place
+  function calls(reqs) {
+    if (!reqs.length) return Promise.resolve([]);
+    var body = reqs.map(function (q, i) { return { jsonrpc: '2.0', id: i, method: 'eth_call', params: [{ to: q.to, data: q.data }, 'latest'] }; });
+    return fetch(CONFIG.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!Array.isArray(j)) throw new Error(j && j.error && j.error.message || 'rpc error');
+        var out = []; j.forEach(function (x) { out[x.id] = x.error ? null : x.result; }); return out;
+      });
+  }
   function pad(hex) { return hex.replace(/^0x/, '').toLowerCase().padStart(64, '0'); }
   function word(result, i) { return '0x' + result.slice(2 + 64 * i, 66 + 64 * i); }
   function big(hex) { return BigInt(hex); }
@@ -298,13 +322,13 @@
   }
   function paintSale() { status(); } // the sale numbers are not shown on the page (removed 2026-12-01); the state drives the message
   function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; }
-  function paintAcct() { $('#acct').textContent = account ? 'wallet ' + short(account) : ''; }
+  function paintAcct() { $('#acct').textContent = account ? 'wallet ' + short(account) : ''; $('#findw').hidden = !!account; }
   // the message under the actions, from the state of the sale and of the edition shown
   function status() {
     if (!sale || !cur) return;
     var minted = cur.id !== null;
     $('#mintbtn').disabled = !sale.open;
-    if (minted) say(cur.hash ? 'Minted: edition #' + cur.id + ' is yours.' : 'Edition #' + cur.id + ' is minted. Choose one of the five to mint your own.');
+    if (minted) say(cur.hash ? 'Minted: edition #' + cur.id + ' is yours.' : cur.mine ? 'Edition #' + cur.id + ' is yours.' : 'Edition #' + cur.id + ' is minted. Choose one of the five to mint your own.');
     else if (!sale.open) say('The sale is ' + why(sale) + '.');
     else if (!account) say('Mint: the wallet connects to ' + CONFIG.chainName + ', then asks you to confirm one free transaction.');
     else say('Ready. Mint: the wallet asks you to confirm one free transaction on ' + CONFIG.chainName + '.');
@@ -316,7 +340,7 @@
     cur = { seed: seed, ed: DS.edition(seed, B), id: id === undefined ? null : id, hash: hash || null, mine: !!mine };
     var ed = cur.ed, minted = cur.id !== null;
     $('#e-cover').innerHTML = DS.coverSVG(ed); $('#e-cover').classList.toggle('wide', ed.fmt.w / ed.fmt.h > 3 / 4); $('#mintbtn').hidden = minted;
-    $('#e-label').innerHTML = minted ? 'Edition <b>#' + cur.id + '</b> \u00b7 ' + ed.id + (cur.mine ? ' \u00b7 yours' : '') : 'Edition ' + ed.id + ' \u00b7 not minted';
+    paintMine();
     $('#e-cover-n').textContent = (DC.COMPS[ed.comp].src || ed.comp).toLowerCase();
     $('#e-pal').textContent = ed.pal.n; $('#e-type').textContent = ed.type.n; $('#e-fmt').textContent = ed.fmt.n; $('#e-gram').textContent = ed.grammar.join(' + '); $('#e-motif').textContent = ed.motif;
     $('#e-seed').textContent = short(seed);
@@ -329,6 +353,12 @@
     document.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === seed); });
     try { history.replaceState(null, '', minted ? location.pathname + '?token=' + cur.id : location.pathname); } catch (e) {}
     status(); sizeTiles();
+  }
+  // the label and the come-back hint, from whether the edition shown is the visitor's (minted here, or found in the wallet)
+  function paintMine() {
+    var minted = cur.id !== null; cur.mine = cur.mine || (minted && isMine(cur.id));
+    $('#e-label').innerHTML = minted ? 'Edition <b>#' + cur.id + '</b> \u00b7 ' + cur.ed.id + (cur.mine ? ' \u00b7 yours' : '') : 'Edition ' + cur.ed.id + ' \u00b7 not minted';
+    $('#e-save').hidden = !(minted && cur.mine);
   }
   // the five candidates take exactly the panel's height: five equal tiles (3:4) whose width follows. The panel's width
   // depends on theirs, so a few passes settle it; under 700px the tiles wrap under the panel at their own size.
@@ -368,7 +398,12 @@
     }).catch(function (e) { say('Wallet: ' + (e && e.message || e), true); throw e; });
   }
   if (eth_ && eth_.on) {
-    eth_.on('accountsChanged', function (acc) { account = acc[0] || null; paintAcct(); status(); });
+    eth_.on('accountsChanged', function (acc) {
+      account = acc[0] || null; paintAcct(); MINE = []; yoursGallery();
+      if (cur && cur.id !== null) select(cur.seed, cur.id, null, false); else status();
+      if (account) findMine(false, true);
+    });
+    eth_.request({ method: 'eth_accounts' }).then(function (acc) { if (acc && acc[0] && !account) { account = acc[0]; paintAcct(); status(); findMine(false, true); } }, function () {});
     eth_.on('chainChanged', status);
   }
 
@@ -376,7 +411,7 @@
   var minting = false;
   function mint() {
     if (minting || !sale || !sale.open || !cur || cur.id !== null) return;
-    if (!account) { connect().then(mint, function () {}); return; }
+    if (!account) { connect().then(function () { findMine(false, true); mint(); }, function () {}); return; }
     var seed = cur.seed; minting = true;
     $('#mintbtn').disabled = true; say('Checking the seed is still free…');
     call(CONFIG.minter, SEL.available + pad(seed)).then(function (r) {
@@ -410,6 +445,7 @@
       var same = onchain.toLowerCase() === seed.toLowerCase();
       // the minted edition lives in the panel and among the minted editions; its slot among the five gets a fresh candidate
       var cell = document.querySelector('#pgrid .cell[data-seed="' + seed + '"]'); if (cell) cell.replaceWith(previewCell(randomSeed()));
+      MINE.push({ id: id, seed: onchain }); yoursGallery();
       if (cur && cur.seed === seed) select(onchain, id, hash, true);
       if (!same) say('Minted edition #' + id + '. The seed on chain differs from the one chosen: the contract drew its own.', true);
     });
@@ -438,6 +474,54 @@
   function previews() { var g = $('#pgrid'); g.innerHTML = ''; for (var i = 0; i < 5; i++) g.appendChild(previewCell(randomSeed())); }
   previews(); select($('#pgrid .cell').dataset.seed); // the page opens on a book, never on an empty panel
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeTiles);
+  // ---- the visitor's editions. The token is not enumerable and the public RPC caps eth_getLogs at 50k blocks (about a
+  // day on Base), so: balanceOf, then ownerOf for every minted id in batches, stopping once the balance is accounted for.
+  var MINE = [], finding = false; // [{ id: BigInt, seed }] in minting order
+  function isMine(id) { return MINE.some(function (m) { return m.id === id; }); }
+  function findMine(autoSelect, quiet) {
+    if (!account || finding) return Promise.resolve();
+    var who = account.toLowerCase(); finding = true;
+    if (!quiet) say('Looking for your editions…');
+    return (sale ? Promise.resolve(sale) : readSale()).then(function (s) {
+      return call(CONFIG.token, SEL.balanceOf + pad(who)).then(function (r) {
+        var want = Number(big(r)), n = Number(s.minted), found = [];
+        function scan(from) {
+          if (!want || from >= n || found.length >= want) return Promise.resolve(found);
+          var ids = []; for (var i = from; i < Math.min(n, from + 100); i++) ids.push(i);
+          return calls(ids.map(function (id) { return { to: CONFIG.token, data: SEL.ownerOf + pad('0x' + id.toString(16)) }; })).then(function (rs) {
+            rs.forEach(function (r, k) { if (r && r.length >= 66 && '0x' + r.slice(-40) === who) found.push(BigInt(ids[k])); });
+            return scan(from + 100);
+          });
+        }
+        return scan(0);
+      });
+    }).then(function (ids) {
+      return Promise.all(ids.map(function (id) { return seedOf(id).then(function (seed) { return { id: id, seed: seed }; }, function () { return null; }); }));
+    }).then(function (rows) {
+      if (!account || account.toLowerCase() !== who) return; // the wallet changed meanwhile
+      MINE = rows.filter(Boolean); finding = false; yoursGallery();
+      if (quiet) { if (cur) paintMine(); return; }
+      if (!MINE.length) { say('No edition in this wallet yet. Choose one of the five to mint your own.'); return; }
+      if (autoSelect) { var last = MINE[MINE.length - 1]; pick(last.seed, last.id, true); }
+      else if (cur && cur.id !== null && isMine(cur.id)) select(cur.seed, cur.id, cur.hash, true); else status();
+    }).catch(function (e) { finding = false; if (!quiet) say('Your editions: ' + (e && e.message || e), true); });
+  }
+  function yoursGallery() {
+    var g = $('#ygrid'); g.innerHTML = '';
+    MINE.slice().reverse().forEach(function (m) {
+      var w = document.createElement('div'); w.className = 'cell'; w.appendChild(coverButton(m.seed, '#' + m.id, function () { pick(m.seed, m.id, true); })); g.appendChild(w);
+    });
+    if (cur) g.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === cur.seed); });
+    $('#ycount').textContent = MINE.length ? MINE.length + (MINE.length === 1 ? ' edition' : ' editions') + ' in wallet ' + short(account) : '';
+    $('#yours').hidden = !MINE.length;
+  }
+  $('#findmine').onclick = function () { connect().then(function () { findMine(true); }, function () {}); };
+  // go to an edition by its number
+  $('#jump').onsubmit = function (ev) {
+    ev.preventDefault(); var v = $('#jumpn').value; if (v === '') return; var id = BigInt(v);
+    say('Looking up edition #' + id + '…');
+    seedOf(id).then(function (seed) { $('#jumpn').value = ''; pick(seed, id); }, function (e) { say('Edition #' + id + ': ' + e.message, true); });
+  };
   function mintedGallery(s) {
     var n = Number(s.minted); if (!n) { $('#minted').hidden = true; return; }
     var ids = []; for (var i = Math.max(0, n - 24); i < n; i++) ids.push(i);
@@ -538,7 +622,7 @@
       .catch(function (e) { say('Edition #' + id + ': ' + e.message, true); try { history.replaceState(null, '', location.pathname); } catch (x) {} });
   })();
   setInterval(function () { readSale().then(paintSale).catch(function () {}); }, 20000);
-  window.__ED = { config: CONFIG, readSale: readSale, select: select, openReader: openReader, printBook: printBook, state: function () { return { sale: sale, account: account, current: cur }; } };
+  window.__ED = { config: CONFIG, readSale: readSale, select: select, openReader: openReader, printBook: printBook, findMine: findMine, state: function () { return { sale: sale, account: account, current: cur, mine: MINE }; } };
 })();
 </script>
 </body>
