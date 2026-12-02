@@ -66,7 +66,7 @@
   <div class="notes">
     <p>Pocket paperback, 4.25 × 6.875 in, 44 to 63 pages, matte cover, printed on demand by Lulu. Any edition can be printed, whether it is minted or not, and whoever holds it: the book is set from the edition’s seed.</p>
     <p>Payment by card on Stripe. Printing takes 3–5 business days; Mail delivery then takes about one to two weeks, Expedited a few days. The price is $15 for the book plus Lulu’s postage.</p>
-    <p>Each copy is made to order, so there are no returns for a change of mind. If the printer cannot make it, or the book arrives damaged or misprinted, we reprint or refund in full<span id="contact"></span>.</p>
+    <p>Each copy is made to order, so there are no returns for a change of mind. If the printer cannot make it, or the book arrives damaged or misprinted, contact us<span id="contact"></span>.</p>
   </div>
 </main>
 
@@ -107,7 +107,7 @@
     });
     var c = $('#country'); Object.keys(j.countries).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = j.countries[k]; c.appendChild(o); });
     c.value = j.country; c.onchange = load;
-    if (j.contact) $('#contact').innerHTML = ': write to <a href="mailto:' + j.contact + '">' + j.contact + '</a>';
+    if (j.contact) $('#contact').innerHTML = ': <a href="mailto:' + j.contact + '">' + j.contact + '</a>';
   }
   function paintLevels() {
     var box = $('#levels'); box.querySelectorAll('label').forEach(function (l) { l.remove(); });
