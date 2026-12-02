@@ -37,14 +37,6 @@
 .ce .tx{text-align:justify}
 .gw{position:absolute;left:calc(-1*var(--pl,46px));right:calc(-1*var(--pr,46px));top:26%;text-align:center;font-family:var(--hf);font-style:var(--hi);font-size:var(--gh);line-height:1;color:var(--ac);opacity:.1;white-space:nowrap;pointer-events:none;text-transform:lowercase}
 .gh .vg{margin-top:8px}
-.pulse{display:inline-flex;gap:3px;align-items:center;margin-left:auto}
-.pulse u{display:block;width:6px;height:6px;background:var(--ac)}
-.pulse s{display:block;width:8px}
-.lg aside .pulse{margin-left:0}
-.cur{display:inline-block;width:.56em;height:1em;background:var(--ac);vertical-align:-.14em;margin-left:.3em}
-.v-dissolution .tx{word-spacing:calc(var(--ds)*.05em);line-height:calc(var(--lh) + var(--ds)*.015);background:linear-gradient(to bottom,var(--ink) 18%,color-mix(in srgb,var(--ink) calc(100% - var(--ds)*7%),var(--bg)) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.v-dissolution .wd{letter-spacing:calc(var(--hs) + var(--ds)*.05em)}
-.v-dissolution{padding-left:calc(var(--pl,46px) + var(--ds)*2px);padding-right:calc(var(--pr,46px) + var(--ds)*2px)}
 .fm svg{display:block;width:100%;height:100%}
 .cover{padding:0}
 .tp{height:100%;display:flex;flex-direction:column;justify-content:space-between}

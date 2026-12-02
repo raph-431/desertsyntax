@@ -71,15 +71,14 @@ function linkText(html,n,at){ const live=TERMS.filter(t=>at[t[0]]&&at[t[0]].incl
     return `<a class="xl" href="#ch-${to}" data-to="${to}" data-term="${id}" title="${label}: chapter ${to}">${m}</a>`; }); }
 
 function plan(ed, book){
-  const r=ed.r, pages=[], V=book.voices; let dis=0;
+  const r=ed.r, pages=[], V=book.voices;
   const deck=[]; const shuffle=()=>{ const d=[...Array(18).keys()]; for(let i=17;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]];} if(deck.length&&d[0]===deck[deck.length-1]) d.push(d.shift()); deck.push(...d); };
   let nv=0; const nextNeutral=()=>{ if(nv>=deck.length) shuffle(); return deck[nv++]; };
   book.ch.forEach((c,i)=>{ const [word,v,obj,token,time,text]=c, voice=V[v], o=obj?objId(obj):null;
     let layout=ed.grammar[r()<.62?0:1]; const fig=r();
-    if(ed.fmt.w<500&&(ed.type.n==='teletype'||voice!=='The Pilgrim')&&(layout==='ledger'||layout==='spine')) layout='classic';
-    if(voice==='Dissolution') dis++;
+    if(ed.fmt.w<500&&ed.type.n==='teletype'&&(layout==='ledger'||layout==='spine')) layout='classic'; // the voice no longer changes the layout (2026-12-02)
     const vg=o?{id:o,variant:Math.floor(r()*3)}:{id:'neutral',variant:nextNeutral()};
-    pages.push({kind:'ch',n:i+1,word,voice,obj,token,time,text,layout,vg,dis:voice==='Dissolution'?dis:0,motif:r()<ed.motifRate,fs:.97+r()*.06});
+    pages.push({kind:'ch',n:i+1,word,voice,obj,token,time,text,layout,vg,motif:r()<ed.motifRate}); // one text size for the book: no per-chapter jitter (2026-12-02)
   });
   return pages;
 }
@@ -92,26 +91,24 @@ function marfaTime(utc){ const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(ut
 function pageHTML(ed,p,total,folio){
   const P=ed.pal,T=ed.type,F=ed.fmt; const meta=`token ${p.token}<i>·</i>${marfaTime(p.time).s}`;
   const fig=p.vg?`<canvas class="vg" data-id="${p.vg.id}" data-v="${p.vg.variant}"></canvas>`:'';
-  const pul=p.voice==='The Signal'?'<span class="pulse"><u></u><u></u><u></u><s></s><u></u><u></u><u></u></span>':'';
   const objl=p.obj?`<div class="ob">Object on file<br>${esc(p.obj)}</div>`:'';
-  const cur=p.voice==='The Signal'?'<span class="cur"></span>':'';
   const len=p.word.length, iw=F.w-96, ih=F.h-96;
-  const cw={plex:.6,cabin:.53,bodoni:.5}[T.h]+T.hs+.02+(p.dis*.05), usable=iw-p.dis*4;
+  const cw={plex:.6,cabin:.53,bodoni:.5}[T.h]+T.hs+.02, usable=iw;
   const big=Math.min(F.w<500?54:82,Math.floor(ih/(len*cw))), foot=Math.min(84,Math.floor(usable/(len*cw)));
   const ghost=Math.min(190,Math.floor((F.w+40)/(len*.56)));
-  const tx=`<p class="tx${ed.drop&&p.n===1?' dc':''}">${linkText(esc(p.text),p.n,ed.at||{})}${cur}</p>`;
-  const st=`--ds:${p.dis};--fsk:${p.fs.toFixed(3)};--big:${big}px;--foot:${foot}px;--gh:${ghost}px;`;
+  const tx=`<p class="tx${ed.drop&&p.n===1?' dc':''}">${linkText(esc(p.text),p.n,ed.at||{})}</p>`;
+  const st=`--big:${big}px;--foot:${foot}px;--gh:${ghost}px;`;
   const num=`<span class="no">${String(p.n).padStart(2,'0')}</span>`;
   const voice=`<span class="vo">${esc(p.voice)}</span>`;
   const head=`<h2 class="wd">${esc(p.word)}</h2>`;
   let body;
   switch(p.layout){
-    case 'ledger': body=`<div class="lg"><aside>${num}${voice}${pul}${objl}</aside><div class="mn">${fig}${head}${tx}</div></div>`; break;
-    case 'spine': body=`<div class="sp"><h2 class="wd bigw">${esc(p.word)}</h2><div class="mn">${fig}<div class="hd">${num}${voice}${pul}</div>${objl}${tx}</div></div>`; break;
-    case 'footing': body=`<div class="ft">${fig}<div class="hd">${num}${voice}${pul}</div>${objl}${tx}<div class="bt"><h2 class="wd bigf">${esc(p.word)}</h2></div></div>`; break;
-    case 'ceremony': body=`<div class="ce">${fig}<div class="hd">${num}${voice}${pul}</div>${head}${objl}${tx}</div>`; break;
-    case 'ghost': body=`<div class="gh"><div class="gw" aria-hidden="true">${esc(p.word)}</div>${fig}<div class="hd">${num}${voice}${pul}</div>${head}${objl}${tx}</div>`; break;
-    default: body=`<div class="cl">${fig}<div class="hd">${num}${voice}${pul}</div>${head}${objl}${tx}</div>`;
+    case 'ledger': body=`<div class="lg"><aside>${num}${voice}${objl}</aside><div class="mn">${fig}${head}${tx}</div></div>`; break;
+    case 'spine': body=`<div class="sp"><h2 class="wd bigw">${esc(p.word)}</h2><div class="mn">${fig}<div class="hd">${num}${voice}</div>${objl}${tx}</div></div>`; break;
+    case 'footing': body=`<div class="ft">${fig}<div class="hd">${num}${voice}</div>${objl}${tx}<div class="bt"><h2 class="wd bigf">${esc(p.word)}</h2></div></div>`; break;
+    case 'ceremony': body=`<div class="ce">${fig}<div class="hd">${num}${voice}</div>${head}${objl}${tx}</div>`; break;
+    case 'ghost': body=`<div class="gh"><div class="gw" aria-hidden="true">${esc(p.word)}</div>${fig}<div class="hd">${num}${voice}</div>${head}${objl}${tx}</div>`; break;
+    default: body=`<div class="cl">${fig}<div class="hd">${num}${voice}</div>${head}${objl}${tx}</div>`;
   }
   return `<article class="pg l-${p.layout} v-${p.voice.replace(/\W/g,'').toLowerCase()}" style="${st}" data-page="${folio}" id="ch-${p.n}"><div class="mo" style="${p.motif?motifCSS(ed.motif,P,ed.r,!!ed.fmt.print):''}"></div>${body}<footer class="fo"><span>${meta}</span><span>${folio}</span></footer></article>`;
 }
@@ -279,8 +276,17 @@ function printEdition(ed,mode){ mode=mode||{}; const B=mode.bleed?12:0, e=Object
     e.pal={n:ed.pal.n,bg:'#FFFFFF',ink:lum(ed.pal.ink)<lum(ed.pal.bg)?ed.pal.ink:ed.pal.bg,ac:ed.pal.ac,se:ed.pal.se}; }
   return e; }
 
-/* print only: a chapter page whose text still overflows after fit() is cut at a line boundary; the rest goes on a
-   continuation page (same voice, type size and motif), which is cut again if needed. Links and italics survive the cut. */
+/* one text size for the whole book (2026-12-02; before, each page shrank to fit, down to 74%): a chapter page whose text
+   overflows is cut at a line boundary and the rest goes on a continuation page (same voice and motif), cut again if needed.
+   Links and italics survive the cut. Screen and print alike; the chapter pages are then numbered through. */
+/* the book's one text size: the largest factor (1 down to .80, on --fit of the book element) at which no more than one
+   chapter in ten runs over; those chapters continue on a second page. Measured 2026-12-02 over 60 editions: at the
+   nominal size only 6% of chapters fit on one page, at .86 80% do. */
+function bookFit(el){ const pages=[...el.querySelectorAll('.pg:not(.fm)')], allow=Math.floor(pages.length/10); let k=1; el.style.setProperty('--fit',1);
+  const count=()=>pages.filter(overflows).length;
+  while(k>.80&&count()>allow){ k=+(k-.01).toFixed(2); el.style.setProperty('--fit',k); }
+  el.dataset.fit=k.toFixed(2); pages.forEach(pg=>{ pg.dataset.over=overflows(pg)?'1':''; }); }
+function renumberChapters(el){ let n=0; el.querySelectorAll('.pg:not(.fm)').forEach(pg=>{ n++; pg.dataset.page=String(n); const f=pg.querySelector('.fo span:last-child'); if(f) f.textContent=String(n); }); }
 function flowChapters(el){
   const over=overflows;
   const words=tx=>{ const out=[], w=document.createTreeWalker(tx,NodeFilter.SHOW_TEXT); let n;
@@ -291,12 +297,13 @@ function flowChapters(el){
     const ws=words(tx); if(ws.length<12) continue;
     const lines=[]; ws.forEach((w,k)=>{ if(!k||w.top>ws[k-1].top+2) lines.push(k); });   // index of the first word on each line
     const cont=document.createElement('article');
-    cont.className=pg.className.replace(/\bl-\w+/,'l-classic')+' more'; /* keeps recto/verso until sides() runs again */ cont.setAttribute('style',pg.getAttribute('style')||''); cont.style.removeProperty('--ds');
+    cont.className=pg.className.replace(/\bl-\w+/,'l-classic')+' more'; /* keeps recto/verso until sides() runs again */ cont.setAttribute('style',pg.getAttribute('style')||'');
     cont.innerHTML=`<div class="mo" style="${pg.querySelector('.mo').getAttribute('style')||''}"></div><div class="cl"><p class="tx carry"></p></div><footer class="fo"><span>${pg.querySelector('.wd')?pg.querySelector('.wd').textContent+' · continued':'continued'}</span><span></span></footer>`;
     pg.after(cont); const rest=cont.querySelector('.tx');
-    // take whole lines off the end until the page fits; keep at least two lines on each side
-    let L=lines.length-1, moved=false;
-    while(L>=2 && over(pg)){ const w=ws[lines[L]], r=document.createRange(); r.setStart(w.n,w.i); r.setEndAfter(tx.lastChild); rest.prepend(r.extractContents()); moved=true; L--; }
+    // take whole lines off the end until the page fits, and at least four so the continuation page is never a stub;
+    // keep at least two lines on the first page
+    let L=lines.length-1, moved=false; const MIN=4;
+    while(L>=2 && (over(pg) || lines.length-1-L<MIN)){ const w=ws[lines[L]], r=document.createRange(); r.setStart(w.n,w.i); r.setEndAfter(tx.lastChild); rest.prepend(r.extractContents()); moved=true; L--; }
     if(!moved || L<1){ if(moved){ const r=document.createRange(); r.selectNodeContents(rest); tx.appendChild(r.extractContents()); } cont.remove(); continue; }
     tx.classList.add('split'); if(getComputedStyle(tx).textAlign==='justify') tx.style.textAlignLast='justify'; /* the cut line is a full line */ if(over(cont)){ cont.dataset.over='1'; queue.unshift(cont); } else cont.dataset.over='';
     pg.dataset.over=over(pg)?'1':'';
@@ -319,9 +326,9 @@ function renderBook(el,ed,book,DV,opts){
   const sides=()=>[...el.querySelectorAll('.pg')].forEach((p,i)=>{ p.classList.remove('recto','verso'); p.classList.add(i%2?'verso':'recto'); });
   if(ed.fmt.print) sides();
   paginateIntro(el); renumberFront(el,!!ed.fmt.print);
-  if(!ed.fmt.print){ fit(el); return pages; }
-  // print: type shrinks at most to 84%; a chapter that still does not fit continues on the next page (books stay under 60 pages)
-  sides(); fit(el,.84); flowChapters(el);
+  if(!ed.fmt.print){ bookFit(el); flowChapters(el); renumberChapters(el); return pages; }
+  // print: a chapter that does not fit continues on the next page (books stay under 60 pages)
+  sides(); bookFit(el); flowChapters(el); renumberChapters(el);
   const all=[...el.querySelectorAll('.pg')]; if(all.length%2){ const b=document.createElement('article'); b.className='pg fm blank'; el.appendChild(b); }
   sides();
   // over 60 pages Lulu asks for an extra 0.125 in gutter on the spine side: set the book again with it
@@ -374,15 +381,6 @@ function svgCtx(W,H,bg){
 }
 function flattenForPrint(el,bg){
   const cs=n=>getComputedStyle(n), NONE='rgba(0, 0, 0, 0)';
-  // the dissolution voice: ink at the top fading to a lighter ink at the foot (18% → 100% of the paragraph, by --ds)
-  el.querySelectorAll('.v-dissolution .tx').forEach(tx=>{ const pg=tx.closest('.pg'), ds=parseFloat(cs(pg).getPropertyValue('--ds'))||0, ink=cs(pg).color, box=tx.getBoundingClientRect();
-    const col=y=>{ const t=Math.max(0,Math.min(1,(y-.18)/.82)); return mixHex(ink,bg,1-t*ds*.07); };
-    const w=document.createTreeWalker(tx,NodeFilter.SHOW_TEXT), nodes=[]; let n; while((n=w.nextNode())) nodes.push(n);
-    nodes.forEach(t=>{ if(!/\S/.test(t.data)) return; const frag=document.createDocumentFragment();
-      t.data.split(/(\s+)/).forEach(s=>{ if(!s) return; if(/^\s+$/.test(s)) frag.appendChild(document.createTextNode(s)); else { const sp=document.createElement('span'); sp.className='dsw'; sp.textContent=s; frag.appendChild(sp); } });
-      t.parentNode.replaceChild(frag,t); });
-    tx.style.background='none'; tx.style.color=ink; tx.style.webkitTextFillColor='currentcolor';
-    tx.querySelectorAll('span.dsw').forEach(sp=>{ const r=sp.getBoundingClientRect(); sp.style.color=col(box.height?((r.top+r.bottom)/2-box.top)/box.height:0); }); });
   // SVG (maps, diagrams): opacity, fill-opacity and stroke-opacity become mixed fills and strokes on the painting elements
   el.querySelectorAll('svg').forEach(svg=>{ const todo=[];
     svg.querySelectorAll('*').forEach(n=>{ const c=cs(n); let e=1; for(let a=n;a&&a!==el;a=a.parentElement){ const o=parseFloat(cs(a).opacity); if(!isNaN(o)) e*=o; }
@@ -406,8 +404,5 @@ function overflows(pg){ const fo=pg.querySelector('.fo').getBoundingClientRect()
   if(bt&&bt.offsetParent!==null){ const b=bt.getBoundingClientRect(); if(b.bottom>fo+4||(tx&&tx.getBoundingClientRect().bottom>b.top-4)) return true; }
   if(bw&&bw.offsetParent!==null&&bw.getBoundingClientRect().bottom>fo+4) return true;
   return false; }
-function fit(el,floor){ floor=floor||0; el.querySelectorAll('.pg:not(.fm)').forEach(pg=>{ const over=()=>overflows(pg); let k=1;
-  const step=min=>{ min=Math.max(min,floor); while(k>min&&over()){ k=+(k-.01).toFixed(2); pg.style.setProperty('--fit',k); } };
-  step(.93); if(over()){ const v=pg.querySelector('.vg'); if(v){ v.style.width='92px'; v.style.height='69px'; } } step(.88); if(over()){ const v=pg.querySelector('.vg'); if(v){ v.style.width='72px'; v.style.height='54px'; } } step(.86); if(over()){ pg.style.setProperty('--big',Math.floor(parseFloat(pg.style.getPropertyValue('--big'))*.68)+'px'); pg.style.setProperty('--foot',Math.floor(parseFloat(pg.style.getPropertyValue('--foot'))*.68)+'px'); } step(.78); if(over()){ pg.style.setProperty('--ds',0); step(.74); } pg.dataset.fit=k.toFixed(2); pg.dataset.over=over()?'1':''; }); }
 root.DSBook={printEdition,bookCSSVars,TERMS,termIndex,PALETTES,FORMATS,TYPES,GRAMMARS,COMPS,MOTIFS,edition,coverSVG,plan,renderBook};
 })(typeof window!=='undefined'?window:globalThis);
