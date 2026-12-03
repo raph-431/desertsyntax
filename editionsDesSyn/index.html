@@ -6,8 +6,8 @@
   <title>Desert Syntax · Generative Editions</title>
   <meta name="description" content="Desert Syntax Editions — one text, a different book per seed. 31 chapters written in Marfa, Texas, on October 24, 2026.">
   <meta name="robots" content="noindex">
-  <!-- the page lives at /editions/; Vercel also serves it at /editions (no slash), where relative paths would miss -->
-  <base href="/editions/">
+  <!-- the page lives at /editionsDesSyn/ (renamed from /editions/ on 2026-12-03 to keep it quiet until the print sale opens); Vercel also serves it at /editionsDesSyn (no slash), where relative paths would miss -->
+  <base href="/editionsDesSyn/">
   <!-- the book's own stylesheets and fonts (GENERATED copies of book/, see book/scripts/build.mjs --site) -->
   <link rel="stylesheet" href="styles/fonts.css">
   <link rel="stylesheet" href="styles/book.css">
@@ -631,7 +631,7 @@
   $('#c-contract').href = CONFIG.explorer + '/address/' + CONFIG.token; $('#c-contract').textContent = 'contract ' + short(CONFIG.token);
   $('#netline').textContent = (CONFIG.chainId === 8453 ? 'Base' : 'Test · ' + CONFIG.chainName) + ' · ' + short(CONFIG.token);
   readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function (e) { say('Could not read the contract: ' + e.message, true); });
-  // deep link: /editions/?token=N shows edition N in the panel (the seed is read from the contract)
+  // deep link: /editionsDesSyn/?token=N shows edition N in the panel (the seed is read from the contract)
   (function () {
     if (!DEEP) return;
     var id = BigInt(DEEP[1]);

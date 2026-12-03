@@ -16,9 +16,9 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 
 ## Files
 
-- `lib/config.js` — **the one place to edit**: contract + RPC (Base Sepolia now, same as `editions/index.html`), papers (Lulu product codes + print mode: `cream` = black on cream paper, `color` = the edition's background printed to the edge on white paper, 0.125 in bleed), countries offered, shipping levels, pricing (a flat book price plus Lulu's postage), Lulu environment.
+- `lib/config.js` — **the one place to edit**: contract + RPC (Base Sepolia now, same as `editionsDesSyn/index.html`), papers (Lulu product codes + print mode: `cream` = black on cream paper, `color` = the edition's background printed to the edge on white paper, 0.125 in bleed), countries offered, shipping levels, pricing (a flat book price plus Lulu's postage), Lulu environment.
 - The interior PDF carries no transparency and no raster images (checked over whole documents on 2026-12-01): Lulu flattens transparency, and on tinted (bleed) paper the flattened regions printed as darker boxes around the chapter figures, the footers and the plant. In print mode the renderer draws the figures as vector SVG, pre-mixes every opacity with the paper colour and uses solid motif tints (`flattenForPrint`, `svgCtx`, `motifCSS(..., flat)` in `book/src/book-renderer.js`; `flat` shadow in `plant2d.js`; `.print .bigw` in `book.css`). Keep it that way: no `opacity`, `rgba()`, gradients to transparent, CSS transforms on text or canvases in anything that prints.
-- `lib/render.js` — interior + cover PDFs from `editions/src` (the GENERATED copy of `book/`; run `node scripts/build.mjs --site ../website/editions` in `book/` after changing the book). Cover width comes from Lulu's cover-dimensions for the real page count. Page boxes fixed to the exact size with pdf-lib.
+- `lib/render.js` — interior + cover PDFs from `editionsDesSyn/src` (the GENERATED copy of `book/`; run `node scripts/build.mjs --site ../website/editionsDesSyn` in `book/` after changing the book). Cover width comes from Lulu's cover-dimensions for the real page count. Page boxes fixed to the exact size with pdf-lib.
 - `lib/fulfill.js` — the steps after payment, each recorded on the order (`paid → rendering → rendered → placed → shipped`, or `failed` with the error).
 - `lib/orders.js` — order records (`orders/<session>.json`, written only by the fulfilment run, which carries the record forward in memory because Blob serves an overwritten file stale for a moment), job files (`lulu/<job>.json`: the order's session id plus Lulu's latest status and tracking links, written by `api/lulu-webhook.js`; `withLulu()` merges them for the admin list and the status page, and a placed order whose job is `SHIPPED` shows as shipped) and PDFs (`prints/<seed>/<paper>-<renderer version>/…`, random-suffixed URLs; `RENDERER_VERSION` in `lib/fulfill.js`, bumped when the print layout changes) in Vercel Blob.
 - `lib/chain.js`, `lib/lulu.js`, `lib/price.js` — contract reads + signature check, Lulu API, buyer price.
@@ -67,7 +67,7 @@ Done 2026-12-02 (Hobby plan, Stripe sandbox, Lulu sandbox): two cream orders wen
 1. Stripe: activate the account; live webhook endpoint with the same two events; `STRIPE_SECRET_KEY=sk_live_…` and the live `STRIPE_WEBHOOK_SECRET`.
 2. Lulu: production API keys (developers.lulu.com), a payment method on the Lulu account (Lulu bills each job to you), `LULU_KEY`/`LULU_SECRET` (production), `LULU_ENV=production`, then the webhook script once more with those keys.
 3. One real order to your own address as the final proof (it also confirms the renderer v3 transparency fix on paper).
-4. Independently: the editions contract on Base mainnet in both `lib/config.js` and `editions/index.html` (Step 9 of the chain plan). Seed orders do not depend on it; token orders read whatever chain `config.js` names.
+4. Independently: the editions contract on Base mainnet in both `lib/config.js` and `editionsDesSyn/index.html` (Step 9 of the chain plan). Seed orders do not depend on it; token orders read whatever chain `config.js` names.
 
 ## If something fails after payment
 
