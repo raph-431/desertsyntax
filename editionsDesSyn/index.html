@@ -393,7 +393,9 @@
   }
   // window.ethereum first: OKX Wallet refused the connection through its EIP-6963 handle but accepted it through the
   // classic one (2026-12-06); the announced handle is the fallback for wallets that no longer inject window.ethereum
-  function eth() { if (!eth_) { eth_ = window.ethereum || announced[0] || null; if (eth_) try { console.info('wallet:', (announced[0] === eth_ ? 'announced' : 'window.ethereum'), Object.keys(eth_).filter(function (k) { return /^is/.test(k); }).join(' ')); } catch (x) {} } return eth_; }
+  // OKX Wallet: the object it puts on window.ethereum refuses eth_requestAccounts (4001, no popup) while window.okxwallet
+  // accepts it (2026-12-06), so OKX is addressed through its own object
+  function eth() { if (!eth_) { var w = window.ethereum; eth_ = (w && w.isOkxWallet && window.okxwallet) || w || announced[0] || null; if (eth_) try { console.info('wallet:', (announced[0] === eth_ ? 'announced' : eth_ === window.okxwallet ? 'window.okxwallet' : 'window.ethereum'), Object.keys(eth_).filter(function (k) { return /^is/.test(k); }).join(' ')); } catch (x) {} } return eth_; }
   window.addEventListener('eip6963:announceProvider', function (e) {
     var p = e.detail && e.detail.provider; if (p && announced.indexOf(p) < 0) { announced.push(p); attach(); }
   });
