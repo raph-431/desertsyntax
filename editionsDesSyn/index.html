@@ -382,6 +382,14 @@
   // the page's scripts have run, and newer ones announce themselves through EIP-6963 instead. (2026-12-06: a MetaMask
   // that was connected to the site still read as "no wallet" because the handle had been taken at load.)
   var account = null, eth_ = null, announced = [], attached = false;
+  // wallets disagree on the shape of their errors: a message, a nested data.message, a bare code, or a plain object
+  function errText(e) {
+    if (!e) return 'unknown error'; if (typeof e === 'string') return e;
+    var m = e.message || (e.data && (e.data.message || (e.data.originalError && e.data.originalError.message))) || e.reason || e.error;
+    if (typeof m === 'object' && m) m = m.message || JSON.stringify(m);
+    if (!m) { try { m = JSON.stringify(e).slice(0, 160); } catch (x) { m = String(e); } }
+    return m + (e.code !== undefined && e.code !== null ? ' (code ' + e.code + ')' : '');
+  }
   function eth() { return eth_ || (eth_ = announced[0] || window.ethereum || null); }
   window.addEventListener('eip6963:announceProvider', function (e) {
     var p = e.detail && e.detail.provider; if (p && announced.indexOf(p) < 0) { announced.push(p); attach(); }
@@ -404,12 +412,12 @@
     }).then(function (id) {
       if (parseInt(id, 16) === CONFIG.chainId) return;
       return p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CONFIG.chainHex }] }).catch(function (e) {
-        if (e && (e.code === 4902 || /unrecognized|not added|4902/i.test(e.message || ''))) {
-          return p.request({ method: 'wallet_addEthereumChain', params: [{ chainId: CONFIG.chainHex, chainName: CONFIG.chainName, rpcUrls: [CONFIG.rpc], blockExplorerUrls: [CONFIG.explorer], nativeCurrency: CONFIG.currency }] });
+        if (!(e && e.code === 4001)) { // anything but a refusal: the chain is probably unknown to this wallet, offer to add it
+          return p.request({ method: 'wallet_addEthereumChain', params: [{ chainId: CONFIG.chainHex, chainName: CONFIG.chainName, rpcUrls: [CONFIG.rpc], blockExplorerUrls: [CONFIG.explorer], nativeCurrency: CONFIG.currency }] }).catch(function (e2) { throw (e2 && e2.code === 4001) ? e2 : new Error('could not switch the wallet to ' + CONFIG.chainName + ': ' + errText(e) + ' / ' + errText(e2)); });
         }
         throw e;
       });
-    }).catch(function (e) { say('Wallet: ' + (e && e.message || e), true); throw e; });
+    }).catch(function (e) { say('Wallet: ' + errText(e), true); throw e; });
   }
   // once a provider is known: follow account and chain changes, and pick up an already-allowed account quietly
   function attach() {
@@ -442,7 +450,7 @@
     }).then(function (hash) {
       say('Sent. Waiting for the block… ' + hash);
       return waitReceipt(hash).then(function (rc) { return afterMint(hash, rc, seed); });
-    }).then(function () { minting = false; }, function (e) { minting = false; status(); say('Mint: ' + (e && e.message || e), true); })
+    }).then(function () { minting = false; }, function (e) { minting = false; status(); say('Mint: ' + errText(e), true); })
       .then(function () { readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function () {}); });
   }
   function waitReceipt(hash) {
@@ -522,7 +530,7 @@
       if (!MINE.length) { say('No edition in this wallet yet. Choose one of the five to mint your own.'); return; }
       if (autoSelect) { var last = MINE[MINE.length - 1]; pick(last.seed, last.id, true); }
       else if (cur && cur.id !== null && isMine(cur.id)) select(cur.seed, cur.id, cur.hash, true); else status();
-    }).catch(function (e) { finding = false; if (!quiet) say('Your editions: ' + (e && e.message || e), true); });
+    }).catch(function (e) { finding = false; if (!quiet) say('Your editions: ' + errText(e), true); });
   }
   function yoursGallery() {
     var g = $('#ygrid'); g.innerHTML = '';
