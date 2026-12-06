@@ -407,18 +407,22 @@
     }
     var p = eth(); attach();
     say('Waiting for the wallet…');
+    var step = 'connecting';
     return p.request({ method: 'eth_requestAccounts' }).then(function (acc) {
       account = acc[0]; paintAcct();
       return p.request({ method: 'eth_chainId' });
     }).then(function (id) {
       if (parseInt(id, 16) === CONFIG.chainId) return;
+      step = 'switching to ' + CONFIG.chainName;
       return p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CONFIG.chainHex }] }).catch(function (e) {
         if (!(e && e.code === 4001)) { // anything but a refusal: the chain is probably unknown to this wallet, offer to add it
           return p.request({ method: 'wallet_addEthereumChain', params: [{ chainId: CONFIG.chainHex, chainName: CONFIG.chainName, rpcUrls: [CONFIG.rpc], blockExplorerUrls: [CONFIG.explorer], nativeCurrency: CONFIG.currency }] }).catch(function (e2) { throw (e2 && e2.code === 4001) ? e2 : new Error('could not switch the wallet to ' + CONFIG.chainName + ': ' + errText(e) + ' / ' + errText(e2)); });
         }
         throw e;
       });
-    }).catch(function (e) { say('Wallet: ' + errText(e), true); throw e; });
+    }).catch(function (e) {
+      // a wallet that will not switch by request (some hide testnets and refuse without asking) still works once switched by hand
+      say('Wallet, ' + step + ': ' + errText(e) + (step !== 'connecting' ? ' — switch the wallet to ' + CONFIG.chainName + ' yourself (show testnets in its settings), then try again.' : ''), true); throw e; });
   }
   // once a provider is known: follow account and chain changes, and pick up an already-allowed account quietly
   function attach() {
