@@ -391,7 +391,9 @@
     if (!m) { try { m = JSON.stringify(e).slice(0, 160); } catch (x) { m = String(e); } }
     return m + (e.code !== undefined && e.code !== null ? ' (code ' + e.code + ')' : '');
   }
-  function eth() { return eth_ || (eth_ = announced[0] || window.ethereum || null); }
+  // window.ethereum first: OKX Wallet refused the connection through its EIP-6963 handle but accepted it through the
+  // classic one (2026-12-06); the announced handle is the fallback for wallets that no longer inject window.ethereum
+  function eth() { if (!eth_) { eth_ = window.ethereum || announced[0] || null; if (eth_) try { console.info('wallet:', (announced[0] === eth_ ? 'announced' : 'window.ethereum'), Object.keys(eth_).filter(function (k) { return /^is/.test(k); }).join(' ')); } catch (x) {} } return eth_; }
   window.addEventListener('eip6963:announceProvider', function (e) {
     var p = e.detail && e.detail.provider; if (p && announced.indexOf(p) < 0) { announced.push(p); attach(); }
   });
