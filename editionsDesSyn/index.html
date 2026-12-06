@@ -385,6 +385,7 @@
   // wallets disagree on the shape of their errors: a message, a nested data.message, a bare code, or a plain object
   function errText(e) {
     if (!e) return 'unknown error'; if (typeof e === 'string') return e;
+    if (e.err && typeof e.err === 'object' && (e.err.message || e.err.code !== undefined)) e = e.err; // OKX wraps its error once more
     var m = e.message || (e.data && (e.data.message || (e.data.originalError && e.data.originalError.message))) || e.reason || e.error;
     if (typeof m === 'object' && m) m = m.message || JSON.stringify(m);
     if (!m) { try { m = JSON.stringify(e).slice(0, 160); } catch (x) { m = String(e); } }
