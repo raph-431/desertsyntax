@@ -319,11 +319,12 @@
     return 'open';
   }
   function paintSale() { status(); } // the sale numbers are not shown on the page (removed 2026-12-01); the state drives the message
-  function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; }
+  var holdErr = 0; // an error stays on the page for a while: status() would replace it within a moment (chain change, sale refresh)
+  function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; holdErr = err ? Date.now() + 15000 : 0; try { console[err ? 'warn' : 'info']('page: ' + t); } catch (x) {} } // also logged, so a message that went by can be read in the console
   function paintAcct() { $('#acct').textContent = account ? 'wallet ' + short(account) : ''; $('#connectbtn').hidden = !!account; }
   // the message under the actions, from the state of the sale and of the edition shown
   function status() {
-    if (!sale || !cur) return;
+    if (!sale || !cur || Date.now() < holdErr) return;
     var minted = cur.id !== null;
     $('#mintbtn').disabled = !sale.open;
     if (minted) say(cur.hash ? 'Minted: edition #' + cur.id + ' is yours.' : cur.mine ? 'Edition #' + cur.id + ' is yours.' : 'Edition #' + cur.id + ' is minted. Choose one of the five to mint your own.');
@@ -397,13 +398,33 @@
   // accepts it (2026-12-06), so OKX is addressed through its own object
   // looked up at every call (OKX puts window.okxwallet in place after window.ethereum, so an early choice sticks to the wrong object)
   function eth() { var w = window.ethereum, p = window.okxwallet || w || announced[0] || null; // OKX's own object first whenever it exists: its isOkxWallet flag on window.ethereum is not reliable
-    if (p && p !== eth_) { eth_ = p; try { console.info('wallet (v8):', p === window.okxwallet ? 'window.okxwallet' : p === w ? 'window.ethereum' : 'announced', Object.keys(p).filter(function (k) { return /^is/.test(k); }).join(' ')); } catch (x) {} }
+    if (p && p !== eth_) { eth_ = p; try { console.info('wallet (v9):', p === window.okxwallet ? 'window.okxwallet' : p === w ? 'window.ethereum' : 'announced', Object.keys(p).filter(function (k) { return /^is/.test(k); }).join(' ')); } catch (x) {} }
     return p; }
   window.addEventListener('eip6963:announceProvider', function (e) {
     var p = e.detail && e.detail.provider; if (p && announced.indexOf(p) < 0) { announced.push(p); attach(); }
   });
   window.addEventListener('ethereum#initialized', attach);
   function askProviders() { try { window.dispatchEvent(new Event('eip6963:requestProvider')); } catch (e) {} }
+  // every wallet request logged with its outcome, so a failure can be read in the console afterwards
+  function req(p, method, params) {
+    try { console.info('wallet > ' + method); } catch (x) {}
+    return p.request(params ? { method: method, params: params } : { method: method }).then(function (r) {
+      try { console.info('wallet < ' + method + ':', method === 'eth_requestAccounts' || method === 'eth_accounts' ? (r && r.length) + ' account(s)' : r === null || r === undefined ? 'ok' : r); } catch (x) {}
+      return r;
+    }, function (e) { try { console.warn('wallet ! ' + method + ': ' + errText(e), e); } catch (x) {} throw e; });
+  }
+  // the wallet on CONFIG's chain: switch, and when the chain is unknown to it, offer to add it
+  function ensureChain(p) {
+    return req(p, 'eth_chainId').then(function (id) {
+      if (parseInt(id, 16) === CONFIG.chainId) return;
+      return req(p, 'wallet_switchEthereumChain', [{ chainId: CONFIG.chainHex }]).catch(function (e) {
+        if (!(e && e.code === 4001)) { // anything but a refusal: the chain is probably unknown to this wallet, offer to add it
+          return req(p, 'wallet_addEthereumChain', [{ chainId: CONFIG.chainHex, chainName: CONFIG.chainName, rpcUrls: [CONFIG.rpc], blockExplorerUrls: [CONFIG.explorer], nativeCurrency: CONFIG.currency }]).catch(function (e2) { throw (e2 && e2.code === 4001) ? e2 : new Error('could not switch the wallet to ' + CONFIG.chainName + ': ' + errText(e) + ' / ' + errText(e2)); });
+        }
+        throw e;
+      });
+    });
+  }
   function connect() {
     if (!eth()) {
       askProviders();
@@ -415,18 +436,10 @@
     var p = eth(); attach();
     say('Waiting for the wallet…');
     var step = 'connecting';
-    return p.request({ method: 'eth_requestAccounts' }).then(function (acc) {
+    return req(p, 'eth_requestAccounts').then(function (acc) {
       account = acc[0]; paintAcct();
-      return p.request({ method: 'eth_chainId' });
-    }).then(function (id) {
-      if (parseInt(id, 16) === CONFIG.chainId) return;
       step = 'switching to ' + CONFIG.chainName;
-      return p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CONFIG.chainHex }] }).catch(function (e) {
-        if (!(e && e.code === 4001)) { // anything but a refusal: the chain is probably unknown to this wallet, offer to add it
-          return p.request({ method: 'wallet_addEthereumChain', params: [{ chainId: CONFIG.chainHex, chainName: CONFIG.chainName, rpcUrls: [CONFIG.rpc], blockExplorerUrls: [CONFIG.explorer], nativeCurrency: CONFIG.currency }] }).catch(function (e2) { throw (e2 && e2.code === 4001) ? e2 : new Error('could not switch the wallet to ' + CONFIG.chainName + ': ' + errText(e) + ' / ' + errText(e2)); });
-        }
-        throw e;
-      });
+      return ensureChain(p);
     }).catch(function (e) {
       // a wallet that will not switch by request (some hide testnets and refuse without asking) still works once switched by hand
       say('Wallet, ' + step + ': ' + errText(e) + (step !== 'connecting' ? ' — switch the wallet to ' + CONFIG.chainName + ' yourself (show testnets in its settings), then try again.' : ''), true); throw e; });
@@ -439,7 +452,7 @@
       if (cur && cur.id !== null) select(cur.seed, cur.id, null, false); else status();
       if (account) findMine(false, true);
     });
-    p.request({ method: 'eth_accounts' }).then(function (acc) { if (acc && acc[0] && !account) { account = acc[0]; paintAcct(); status(); findMine(false, true); } }, function () {});
+    req(p, 'eth_accounts').then(function (acc) { if (acc && acc[0] && !account) { account = acc[0]; paintAcct(); status(); findMine(false, true); } }, function () {});
     p.on('chainChanged', status);
   }
   attach(); askProviders();
@@ -454,11 +467,11 @@
     $('#mintbtn').disabled = true; say('Checking the seed is still free…');
     call(CONFIG.minter, SEL.available + pad(seed)).then(function (r) {
       if (big(r) === 0n) throw new Error('this edition was minted by someone else a moment ago; choose another');
-      return eth().request({ method: 'eth_chainId' });
-    }).then(function (id) {
-      if (parseInt(id, 16) !== CONFIG.chainId) throw new Error('the wallet is on another network; switch to ' + CONFIG.chainName);
+      say('Switching the wallet to ' + CONFIG.chainName + ' if needed…');
+      return ensureChain(eth()); // an account picked up quietly at load never went through connect(), so the wallet may still be on another chain
+    }).then(function () {
       say('Confirm the transaction in the wallet…');
-      return eth().request({ method: 'eth_sendTransaction', params: [{ from: account, to: CONFIG.minter, value: '0x0', data: SEL.mint + pad(seed) }] });
+      return req(eth(), 'eth_sendTransaction', [{ from: account, to: CONFIG.minter, value: '0x0', data: SEL.mint + pad(seed) }]);
     }).then(function (hash) {
       say('Sent. Waiting for the block… ' + hash);
       return waitReceipt(hash).then(function (rc) { return afterMint(hash, rc, seed); });
