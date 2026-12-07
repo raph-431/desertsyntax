@@ -398,7 +398,7 @@
   // accepts it (2026-12-06), so OKX is addressed through its own object
   // looked up at every call (OKX puts window.okxwallet in place after window.ethereum, so an early choice sticks to the wrong object)
   function eth() { var w = window.ethereum, p = window.okxwallet || w || announced[0] || null; // OKX's own object first whenever it exists: its isOkxWallet flag on window.ethereum is not reliable
-    if (p && p !== eth_) { eth_ = p; try { console.info('wallet (v9):', p === window.okxwallet ? 'window.okxwallet' : p === w ? 'window.ethereum' : 'announced', Object.keys(p).filter(function (k) { return /^is/.test(k); }).join(' ')); } catch (x) {} }
+    if (p && p !== eth_) { eth_ = p; try { console.info('wallet (v10):', p === window.okxwallet ? 'window.okxwallet' : p === w ? 'window.ethereum' : 'announced', Object.keys(p).filter(function (k) { return /^is/.test(k); }).join(' ')); } catch (x) {} }
     return p; }
   window.addEventListener('eip6963:announceProvider', function (e) {
     var p = e.detail && e.detail.provider; if (p && announced.indexOf(p) < 0) { announced.push(p); attach(); }
@@ -453,6 +453,7 @@
       if (account) findMine(false, true);
     });
     req(p, 'eth_accounts').then(function (acc) { if (acc && acc[0] && !account) { account = acc[0]; paintAcct(); status(); findMine(false, true); } }, function () {});
+    req(p, 'wallet_getPermissions').then(function (perms) { try { console.info('wallet permissions:', JSON.stringify(perms)); } catch (x) {} }, function () {}); // what the wallet allows this site, for the console
     p.on('chainChanged', status);
   }
   attach(); askProviders();
@@ -470,13 +471,29 @@
       say('Switching the wallet to ' + CONFIG.chainName + ' if needed…');
       return ensureChain(eth()); // an account picked up quietly at load never went through connect(), so the wallet may still be on another chain
     }).then(function () {
-      say('Confirm the transaction in the wallet…');
-      return req(eth(), 'eth_sendTransaction', [{ from: account, to: CONFIG.minter, value: '0x0', data: SEL.mint + pad(seed) }]);
+      return sendTx({ from: account, to: CONFIG.minter, value: '0x0', data: SEL.mint + pad(seed) });
     }).then(function (hash) {
       say('Sent. Waiting for the block… ' + hash);
       return waitReceipt(hash).then(function (rc) { return afterMint(hash, rc, seed); });
     }).then(function () { minting = false; }, function (e) { minting = false; status(); say('Mint: ' + errText(e), true); })
       .then(function () { readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function () {}); });
+  }
+  // MetaMask answers 4100 ("not authorized") when the site was allowed on another network: its permissions are per
+  // network since late 2026, and an account picked up through eth_accounts can be allowed on Base and not here.
+  // A fresh permission request brings up its connect dialog for the current network; then the transaction is sent again.
+  function sendTx(tx) {
+    say('Confirm the transaction in the wallet…');
+    return req(eth(), 'eth_sendTransaction', [tx]).catch(function (e) {
+      if (!(e && e.code === 4100)) throw e;
+      say('The wallet allows this site on another network. Allow it for ' + CONFIG.chainName + ' in the wallet…');
+      return req(eth(), 'wallet_requestPermissions', [{ eth_accounts: {} }]).then(function () { return req(eth(), 'eth_accounts'); }).then(function (acc) {
+        if (acc && acc[0]) { account = acc[0]; tx.from = account; paintAcct(); }
+        say('Confirm the transaction in the wallet…');
+        return req(eth(), 'eth_sendTransaction', [tx]);
+      }).catch(function (e2) {
+        throw (e2 && e2.code === 4100) ? new Error(errText(e2) + '. In MetaMask, open the connected site at the bottom of the wallet, disconnect it, reload this page and connect again with ' + CONFIG.chainName + ' selected.') : e2;
+      });
+    });
   }
   function waitReceipt(hash) {
     return new Promise(function (res, rej) {
