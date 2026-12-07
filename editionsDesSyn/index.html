@@ -526,9 +526,10 @@
   }
   // ---- the covers: five candidates from random seeds beside the panel, and the minted editions below; a cover only selects ----
   function randomSeed() { var a = new Uint8Array(32); crypto.getRandomValues(a); return '0x' + Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
-  function coverButton(seed, label, onclick) {
+  function coverButton(seed, label, onclick, sub) { // sub: the second line under the cover; by default the recipe (palette, type, format)
     var ed = DS.edition(seed, B), b = document.createElement('button'); b.type = 'button'; b.className = 'cvr'; b.dataset.seed = seed;
-    b.innerHTML = '<div class="im">' + DS.coverSVG(ed) + '</div>' + (label === null ? '' : '<small><b>' + (label || 'edition ' + ed.id) + '</b><br>' + ed.pal.n + ' \u00b7 ' + ed.type.n + ' \u00b7 ' + ed.fmt.n + '</small>');
+    if (sub === undefined) sub = ed.pal.n + ' \u00b7 ' + ed.type.n + ' \u00b7 ' + ed.fmt.n;
+    b.innerHTML = '<div class="im">' + DS.coverSVG(ed) + '</div>' + (label === null ? '' : '<small><b>' + (label || 'edition ' + ed.id) + '</b>' + (sub ? '<br>' + sub : '') + '</small>');
     b.onclick = onclick; return b;
   }
   function previewCell(seed) {
@@ -593,10 +594,15 @@
   function mintedGallery(s) {
     var n = Number(s.minted); if (!n) { $('#minted').hidden = true; return; }
     var ids = []; for (var i = Math.max(0, n - 24); i < n; i++) ids.push(i);
-    Promise.all(ids.map(function (id) { return seedOf(BigInt(id)).then(function (seed) { return { id: id, seed: seed }; }, function () { return null; }); })).then(function (rows) {
-      var g = $('#mgrid'); g.innerHTML = '';
+    // two lines under each cover: the edition number, then the wallet holding it (ownerOf: the minter unless the token
+    // changed hands) as its first five digits
+    var owners = calls(ids.map(function (id) { return { to: CONFIG.token, data: SEL.ownerOf + pad('0x' + id.toString(16)) }; })).catch(function () { return []; });
+    Promise.all([Promise.all(ids.map(function (id) { return seedOf(BigInt(id)).then(function (seed) { return { id: id, seed: seed }; }, function () { return null; }); })), owners]).then(function (both) {
+      var rows = both[0], own = both[1], g = $('#mgrid'); g.innerHTML = '';
+      rows.forEach(function (r, k) { var o = own[k]; r && (r.owner = o && o.length >= 66 ? '0x' + o.slice(-40) : null); });
       rows.filter(Boolean).reverse().forEach(function (r) {
-        var w = document.createElement('div'); w.className = 'cell'; w.appendChild(coverButton(r.seed, '#' + r.id, function () { pick(r.seed, BigInt(r.id)); })); g.appendChild(w);
+        var who = r.owner ? r.owner.slice(0, 7) + (account && r.owner === account.toLowerCase() ? ' \u00b7 yours' : '') : '';
+        var w = document.createElement('div'); w.className = 'cell'; w.appendChild(coverButton(r.seed, '#' + r.id, function () { pick(r.seed, BigInt(r.id)); }, who)); g.appendChild(w);
       });
       if (cur) document.querySelectorAll('#mgrid .cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === cur.seed); });
       $('#mcount').textContent = n + ' minted' + (n > 24 ? ' \u00b7 last 24 shown' : ''); $('#minted').hidden = false;
