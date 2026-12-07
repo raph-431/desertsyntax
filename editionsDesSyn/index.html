@@ -529,7 +529,7 @@
   function coverButton(seed, label, onclick, sub) { // sub: the second line under the cover; by default the recipe (palette, type, format)
     var ed = DS.edition(seed, B), b = document.createElement('button'); b.type = 'button'; b.className = 'cvr'; b.dataset.seed = seed;
     if (sub === undefined) sub = ed.pal.n + ' \u00b7 ' + ed.type.n + ' \u00b7 ' + ed.fmt.n;
-    if (label && label.charAt(0) === '#') label += ' \u00b7 ' + ed.id; // a minted token: its number, then the edition code (the seed's first four digits)
+    if (label && label.charAt(0) === '#') label += ' - edition ' + ed.id; // a minted token: "#7 - edition C70D" (the code is the seed's first four digits)
     b.innerHTML = '<div class="im">' + DS.coverSVG(ed) + '</div>' + (label === null ? '' : '<small><b>' + (label || 'edition ' + ed.id) + '</b>' + (sub ? '<br>' + sub : '') + '</small>');
     b.onclick = onclick; return b;
   }
@@ -602,7 +602,7 @@
       var rows = both[0], own = both[1], g = $('#mgrid'); g.innerHTML = '';
       rows.forEach(function (r, k) { var o = own[k]; r && (r.owner = o && o.length >= 66 ? '0x' + o.slice(-40) : null); });
       rows.filter(Boolean).reverse().forEach(function (r) {
-        var who = r.owner ? r.owner.slice(0, 7) + (account && r.owner === account.toLowerCase() ? ' \u00b7 yours' : '') : '';
+        var who = r.owner ? 'minter ' + r.owner.slice(0, 7) + (account && r.owner === account.toLowerCase() ? ' \u00b7 yours' : '') : '';
         var w = document.createElement('div'); w.className = 'cell'; w.appendChild(coverButton(r.seed, '#' + r.id, function () { pick(r.seed, BigInt(r.id)); }, who)); g.appendChild(w);
       });
       if (cur) document.querySelectorAll('#mgrid .cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === cur.seed); });
