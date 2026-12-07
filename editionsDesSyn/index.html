@@ -529,6 +529,7 @@
   function coverButton(seed, label, onclick, sub) { // sub: the second line under the cover; by default the recipe (palette, type, format)
     var ed = DS.edition(seed, B), b = document.createElement('button'); b.type = 'button'; b.className = 'cvr'; b.dataset.seed = seed;
     if (sub === undefined) sub = ed.pal.n + ' \u00b7 ' + ed.type.n + ' \u00b7 ' + ed.fmt.n;
+    if (label && label.charAt(0) === '#') label += ' \u00b7 ' + ed.id; // a minted token: its number, then the edition code (the seed's first four digits)
     b.innerHTML = '<div class="im">' + DS.coverSVG(ed) + '</div>' + (label === null ? '' : '<small><b>' + (label || 'edition ' + ed.id) + '</b>' + (sub ? '<br>' + sub : '') + '</small>');
     b.onclick = onclick; return b;
   }
