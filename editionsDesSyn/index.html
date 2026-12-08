@@ -406,6 +406,8 @@
   // the page's scripts have run, and newer ones announce themselves through EIP-6963 instead. (2026-12-06: a MetaMask
   // that was connected to the site still read as "no wallet" because the handle had been taken at load.)
   var account = null, eth_ = null, announced = [], attached = false;
+  var connecting = null; // the eth_requestAccounts in flight, so a second click waits for it instead of queueing another
+  var SILENT = 'The wallet has not answered. Open it from the browser toolbar: the connection request is waiting in its window, or it is locked. Then come back here.';
   // wallets disagree on the shape of their errors: a message, a nested data.message, a bare code, or a plain object
   function errText(e) {
     if (!e) return 'unknown error'; if (typeof e === 'string') return e;
@@ -456,16 +458,21 @@
         say('No wallet found in this browser. Install MetaMask, Coinbase Wallet or Rabby, allow it on this site, then reload.', true); throw new Error('no wallet');
       });
     }
+    if (connecting) { say(SILENT, true); return connecting; } // a second click must not queue a second request in the wallet
     var p = eth(); attach();
+    try { console.info('wallet: connecting through ' + (p === window.okxwallet ? 'window.okxwallet' : p === window.ethereum ? 'window.ethereum' : 'the announced provider')); } catch (x) {}
     say('Waiting for the wallet…');
     var step = 'connecting';
-    return req(p, 'eth_requestAccounts').then(function (acc) {
+    var silent = setTimeout(function () { if (step === 'connecting') say(SILENT, true); }, 12000); // no answer: the request is waiting in the wallet's own window
+    connecting = req(p, 'eth_requestAccounts').then(function (acc) {
       account = acc[0]; paintAcct();
       step = 'switching to ' + CONFIG.chainName;
       return ensureChain(p);
     }).catch(function (e) {
       // a wallet that will not switch by request (some hide testnets and refuse without asking) still works once switched by hand
-      say('Wallet, ' + step + ': ' + errText(e) + (step !== 'connecting' ? ' — switch the wallet to ' + CONFIG.chainName + ' yourself (show testnets in its settings), then try again.' : ''), true); throw e; });
+      say('Wallet, ' + step + ': ' + errText(e) + (step !== 'connecting' ? ' — switch the wallet to ' + CONFIG.chainName + ' yourself (show testnets in its settings), then try again.' : ''), true); throw e; })
+    .finally(function () { clearTimeout(silent); connecting = null; });
+    return connecting;
   }
   // once a provider is known: follow account and chain changes, and pick up an already-allowed account quietly
   function attach() {
