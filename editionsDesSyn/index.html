@@ -263,6 +263,7 @@
     sale: '0x6ad1fe02',          // EditionMinter.sale() -> (bool open, uint256 minted, uint256 cap, bool paused, bool isMinter, bool isSeedSource)
     available: '0x6932854f',     // EditionMinter.available(bytes32 seed) -> bool
     tokenParam: '0x6bd39222',    // token.tokenParam(uint256 id, bytes32 key) -> (bytes32 value, bool isHash, bool isSet)
+    remainingFor: '0x24c0c499',  // EditionMinter.remainingFor(address) -> uint256 (editions this wallet may still mint; 5 per wallet)
     balanceOf: '0x70a08231',     // token.balanceOf(address) -> uint256
     ownerOf: '0x6352211e'        // token.ownerOf(uint256 id) -> address (reverts when not minted)
   };
@@ -326,6 +327,19 @@
   var holdErr = 0; // an error stays on the page for a while: status() would replace it within a moment (chain change, sale refresh)
   function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; holdErr = err ? Date.now() + 15000 : 0; try { console[err ? 'warn' : 'info']('page: ' + t); } catch (x) {} } // also logged, so a message that went by can be read in the console
   function paintAcct() { $('#acct').textContent = account ? 'wallet ' + short(account) : ''; $('#connectbtn').hidden = !!account; }
+  // the wallet's quota: a wallet mints at most five editions (EditionMinter.remainingFor; on a minter without it, five
+  // minus the editions the wallet holds). null = unknown
+  var quota = null, PER_WALLET = 5n;
+  function readQuota() {
+    if (!account) { quota = null; return Promise.resolve(null); }
+    var who = account.toLowerCase();
+    return calls([{ to: CONFIG.minter, data: SEL.remainingFor + pad(who) }, { to: CONFIG.token, data: SEL.balanceOf + pad(who) }]).then(function (rs) {
+      if (!account || account.toLowerCase() !== who) return quota;
+      var held = rs[1] && rs[1].length >= 66 ? big(rs[1]) : 0n;
+      quota = rs[0] && rs[0].length >= 66 ? big(rs[0]) : (held >= PER_WALLET ? 0n : PER_WALLET - held);
+      status(); return quota;
+    }).catch(function () { return quota; });
+  }
   // the message under the actions, from the state of the sale and of the edition shown
   function status() {
     if (!sale || !cur || Date.now() < holdErr) return;
@@ -334,7 +348,8 @@
     if (minted) say(cur.hash ? 'Minted: edition #' + cur.id + ' is yours.' : cur.mine ? 'Edition #' + cur.id + ' is yours.' : 'Edition #' + cur.id + ' is minted. Choose one of the five to mint your own.');
     else if (!sale.open) say('The sale is ' + why(sale) + '.');
     else if (!account) say('Mint: the wallet connects to ' + CONFIG.chainName + ', then asks you to confirm one free transaction.');
-    else say('Ready. Mint: the wallet asks you to confirm one free transaction on ' + CONFIG.chainName + '.');
+    else if (quota !== null && quota <= 0n) { $('#mintbtn').disabled = true; say('This wallet has minted its ' + PER_WALLET + ' editions. Each wallet may mint ' + PER_WALLET + '.'); }
+    else say('Ready. Mint: the wallet asks you to confirm one free transaction on ' + CONFIG.chainName + '.' + (quota !== null ? ' This wallet may mint ' + quota + ' more.' : ''));
   }
 
   // ---- the edition shown: one at a time, in the panel; the rows of covers only select it ----
@@ -468,6 +483,7 @@
   function mint() {
     if (minting || !sale || !sale.open || !cur || cur.id !== null) return;
     if (!account) { connect().then(function () { findMine(false, true); mint(); }, function () {}); return; }
+    if (quota !== null && quota <= 0n) { status(); return; }
     var seed = cur.seed; minting = true;
     $('#mintbtn').disabled = true; say('Checking the seed is still free…');
     call(CONFIG.minter, SEL.available + pad(seed)).then(function (r) {
@@ -480,7 +496,7 @@
       say('Sent. Waiting for the block… ' + hash);
       return waitReceipt(hash).then(function (rc) { return afterMint(hash, rc, seed); });
     }).then(function () { minting = false; }, function (e) { minting = false; status(); say('Mint: ' + errText(e), true); })
-      .then(function () { readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function () {}); });
+      .then(function () { readQuota(); readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function () {}); });
   }
   // MetaMask answers 4100 ("not authorized") when the site was allowed on another network: its permissions are per
   // network since late 2026, and an account picked up through eth_accounts can be allowed on Base and not here.
@@ -555,6 +571,7 @@
   function findMine(autoSelect, quiet) {
     if (!account || finding) return Promise.resolve();
     var who = account.toLowerCase(); finding = true;
+    readQuota();
     if (!quiet) say('Looking for your editions…');
     return (sale ? Promise.resolve(sale) : readSale()).then(function (s) {
       return call(CONFIG.token, SEL.balanceOf + pad(who)).then(function (r) {
