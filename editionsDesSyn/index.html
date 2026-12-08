@@ -73,8 +73,6 @@
     .ed .acts .row { display: contents; }
     .ed .acts button.b { font-size: 0.62rem; letter-spacing: 0.18em; padding: 0.6rem 0.9rem; white-space: nowrap; width: 100%; }
     .ed .keep { font-size: 0.55rem; letter-spacing: 0.2em; line-height: 2; display: flex; flex-direction: column; gap: 0.1rem; }
-    .ed .keep button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1px; margin-left: 0.6rem; cursor: pointer; }
-    .ed .keep button:hover, .ed .keep button:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
     .ed .keep a { cursor: pointer; }
     /* the cover sits in a stage of fixed proportion (3:4), so the panel is the same height for every format */
     .ed .cv { aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -208,8 +206,9 @@
           </div>
           <p class="msg"><span id="msg">Reading the contract…</span><span id="acct"></span></p>
           <div class="keep tracked">
-            <div>seed <span id="e-seed"></span><button type="button" id="e-copyseed" title="Copy the full seed">copy</button></div>
-            <div><span id="e-minted" hidden><a id="e-token" target="_blank" rel="noopener">token</a><span id="e-txw" hidden> · <a id="e-tx" target="_blank" rel="noopener">transaction</a></span> · </span><a id="e-link">page link</a><button type="button" id="e-copy" title="Copy this edition's link">copy</button></div>
+            <div>seed <span id="e-seed"></span></div>
+            <div id="e-minted" hidden><a id="e-token" target="_blank" rel="noopener">token</a><span id="e-txw" hidden> · <a id="e-tx" target="_blank" rel="noopener">transaction</a></span></div>
+            <div><a id="e-link" title="Copy this edition's link">copy edition link</a></div>
             <div id="e-save" hidden></div>
           </div>
         </div>
@@ -390,7 +389,7 @@
     var minted = cur.id !== null; cur.mine = cur.mine || (minted && isMine(cur.id));
     $('#e-label').innerHTML = minted ? 'Edition <b>#' + cur.id + '</b> \u00b7 ' + cur.ed.id + (cur.mine ? ' \u00b7 yours' : '') : 'Edition ' + cur.ed.id + ' \u00b7 not minted';
     $('#e-save').hidden = minted && !cur.mine;
-    $('#e-save').textContent = minted ? 'to come back to it later: save the page link, or connect this wallet again' : 'to mint it later: save the page link (the seed is in it)';
+    $('#e-save').textContent = minted ? 'to come back to it later, save the link or connect this wallet again' : 'to mint it later, save the link: the seed is in it';
   }
   // the five candidates take exactly the panel's height: five equal tiles (3:4) whose width follows. The panel's width
   // depends on theirs, so a few passes settle it; under 700px the tiles wrap under the panel at their own size.
@@ -745,8 +744,6 @@
   $('#printbtn').onclick = function () { location.href = printUrl(); };
   paintPrint();
   function copy(text, done) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { say(done); }, function () { say(text); }); }
-  $('#e-copy').onclick = function () { copy(location.origin + pageLink(), 'Link copied.'); };
-  $('#e-copyseed').onclick = function () { copy(cur.seed, 'Seed copied.'); };
   $('#e-link').onclick = function (ev) { ev.preventDefault(); copy(location.origin + pageLink(), 'Link copied.'); };
   $('#c-contract').href = CONFIG.explorer + '/address/' + CONFIG.token; $('#c-contract').textContent = 'contract ' + short(CONFIG.token);
   $('#netline').textContent = (CONFIG.chainId === 8453 ? 'Base' : 'Test · ' + CONFIG.chainName) + ' · ' + short(CONFIG.token);
