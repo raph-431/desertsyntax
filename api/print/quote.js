@@ -10,7 +10,7 @@ const json = (o, s = 200) => Response.json(o, { status: s, headers: { 'cache-con
 export async function GET(request) {
   const q = new URL(request.url).searchParams;
   const variant = q.get('variant') || 'cream', country = (q.get('country') || 'US').toUpperCase();
-  const v = VARIANTS[variant]; if (!v) return json({ error: 'unknown paper' }, 400);
+  const v = VARIANTS[variant]; if (!v || v.offered === false) return json({ error: 'unknown paper' }, 400);
   if (!COUNTRIES[country]) return json({ error: 'country not offered' }, 400);
   try {
     const { seed, tokenId } = await resolveSeed({ seed: q.get('seed'), token: q.get('token') });
@@ -21,7 +21,7 @@ export async function GET(request) {
     }
     if (!Object.keys(levels).length) return json({ error: 'Lulu does not ship this book there' }, 422);
     return json({ seed, tokenId, variant, country, currency: 'usd', levels, contact: CONTACT,
-      variants: Object.fromEntries(Object.entries(VARIANTS).map(([k, x]) => [k, x.label])),
+      variants: Object.fromEntries(Object.entries(VARIANTS).filter(([, x]) => x.offered !== false).map(([k, x]) => [k, x.label])),
       countries: Object.fromEntries(Object.entries(COUNTRIES).map(([k, x]) => [k, x.name])) });
   } catch (e) {
     if (e.status === 400 || e.status === 404) return json({ error: e.message }, e.status);

@@ -53,7 +53,7 @@
   <div class="grid" id="order" hidden>
     <div><div class="cover" id="cover"></div><p class="tracked" id="edlabel" style="margin-top:.7rem"></p></div>
     <div style="display:grid;gap:1.4rem">
-      <fieldset id="papers"><legend class="tracked">Paper</legend></fieldset>
+      <fieldset><legend class="tracked">Printing</legend><p>Full color cover, front and back. Inside, black ink on cream paper.</p></fieldset>
       <fieldset><legend class="tracked">Ship to</legend><select id="country"></select></fieldset>
       <fieldset id="levels"><legend class="tracked">Shipping</legend></fieldset>
       <div class="row" style="align-items:center;justify-content:space-between"><span class="total" id="total">…</span>
@@ -64,7 +64,7 @@
   </div>
 
   <div class="notes">
-    <p>Pocket paperback, 4.25 × 6.875 in, 44 to 63 pages, matte cover, printed on demand by Lulu. Any edition can be printed, whether it is minted or not, and whoever holds it: the book is set from the edition’s seed.</p>
+    <p>Pocket paperback, 4.25 × 6.875 in, 44 to 63 pages. Full color matte cover, front and back; black ink on cream paper inside. Printed on demand by Lulu. Any edition can be printed, whether it is minted or not, and whoever holds it: the book is set from the edition’s seed.</p>
     <p>Payment by card on Stripe. Printing takes 3–5 business days; Mail delivery then takes about one to two weeks, Expedited a few days. The price is $15 for the book plus Lulu’s postage.</p>
     <p>Each copy is made to order, so there are no returns for a change of mind. If the printer cannot make it, or the book arrives damaged or misprinted, contact us<span id="contact"></span>.</p>
   </div>
@@ -100,11 +100,7 @@
     $('#cover').innerHTML = DSBook.coverSVG(ed);
     var sv = $('#cover svg'); if (sv) sv.setAttribute('preserveAspectRatio', 'xMidYMid slice'); // the printed cover's proportions, as in lib/render.js
     $('#edlabel').textContent = (j.tokenId != null ? 'Edition #' + j.tokenId + ' · ' : 'Edition ') + ed.id + ' · ' + ed.pal.n;
-    var ps = $('#papers'); Object.keys(j.variants).forEach(function (k) {
-      var l = document.createElement('label'); l.className = 'opt';
-      l.innerHTML = '<input type="radio" name="paper" value="' + k + '"' + (k === variant ? ' checked' : '') + '><span>' + j.variants[k] + '</span>';
-      l.querySelector('input').onchange = function () { variant = k; load(); }; ps.appendChild(l);
-    });
+    // one paper for now (decided 2026-12-08): the choice is not shown; variant stays 'cream'
     var c = $('#country'); Object.keys(j.countries).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = j.countries[k]; c.appendChild(o); });
     c.value = j.country; c.onchange = load;
     if (j.contact) $('#contact').innerHTML = ': <a href="mailto:' + j.contact + '">' + j.contact + '</a>';

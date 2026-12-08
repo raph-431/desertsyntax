@@ -11,7 +11,7 @@ const json = (o, s = 200) => Response.json(o, { status: s });
 export async function POST(request) {
   let b; try { b = await request.json(); } catch { return json({ error: 'bad request' }, 400); }
   const { variant, country, level } = b, v = VARIANTS[variant];
-  if (!v || !COUNTRIES[country] || !LEVELS[level]) return json({ error: 'bad order' }, 400);
+  if (!v || v.offered === false || !COUNTRIES[country] || !LEVELS[level]) return json({ error: 'bad order' }, 400);
   try {
     const { seed, tokenId } = await resolveSeed({ seed: b.seed, token: b.tokenId });
     const lq = await quote({ sku: v.sku, pages: PRICING.quotePages, country, level });
