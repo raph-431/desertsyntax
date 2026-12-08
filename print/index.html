@@ -92,7 +92,9 @@
       .then(function (r) { return r.json(); }).then(function (j) {
         if (j.error) throw new Error(j.error);
         if (!data) firstPaint(j);
-        data = j; paintLevels();
+        data = j;
+        if (j.closed) { $('#total').textContent = ''; $('#pay').disabled = true; say(j.closed); return; } // before the opening: the cover shows, nothing can be ordered
+        paintLevels();
       }).catch(function (e) { $('#total').textContent = ''; say(e.message, true); });
   }
   function firstPaint(j) {

@@ -132,6 +132,7 @@
     #hud #all[aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
     #rtitle { opacity: .6; }
     #hud #printorder { opacity: 1; border: 1px solid currentColor; padding: 6px 12px; margin-right: 8px; }
+    #hud #printorder:disabled { opacity: .35; cursor: default; }
     /* PDF (printBook, not offered on the page for now): the browser's print engine, one book page per sheet (the @page size is set per edition by the script) */
     @media print {
       html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; height: auto !important; }
@@ -259,6 +260,9 @@
     opens: Date.UTC(2026, 11, 11, 17, 0, 0), // the sale opens Thursday 2026-12-11 at 12 pm Eastern / 9 am Pacific (the unpause is the author's step)
     opensText: 'Thursday, December 11 at 12 pm Eastern / 9 am Pacific'
   };
+  // print orders are closed until the same moment (PRINT_OPENS in lib/config.js, the API refuses before it): the buttons are greyed out and say when
+  function printOpen() { return Date.now() >= CONFIG.opens; }
+  function paintPrint() { var open = printOpen(); ['#printbtn', '#printorder'].forEach(function (id) { var b = $(id); b.disabled = !open; b.title = open ? 'A pocket paperback of this edition, printed on demand' : 'Print orders open ' + CONFIG.opensText; }); }
   // function selectors (keccak256 of the signature, first 4 bytes) and the Transfer topic
   var SEL = {
     mint: '0xadf2cead',          // EditionMinter.mint(bytes32 seed) -> uint256 tokenId
@@ -325,6 +329,7 @@
   }
   // the counter under the title (minted / remaining, refreshed every 20 s) and the state-driven message
   function paintSale(s) {
+    paintPrint(); // refreshed with the sale every 20 s, so the buttons come alive at the opening without a reload
     if (s) $('#counter').textContent = s.minted + ' minted \u00b7 ' + (s.left > 0n ? s.left + ' remaining' : 'none remaining') + ' of ' + s.cap;
     status();
   }
@@ -733,6 +738,7 @@
   // ---- go ----
   $('#mintbtn').onclick = mint; $('#read').onclick = openReader; $('#e-cover').onclick = openReader;
   $('#printbtn').onclick = function () { location.href = printUrl(); };
+  paintPrint();
   function copy(text, done) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { say(done); }, function () { say(text); }); }
   $('#e-copy').onclick = function () { copy(location.origin + location.pathname + '?token=' + cur.id, 'Link copied.'); };
   $('#e-copyseed').onclick = function () { copy(cur.seed, 'Seed copied.'); };

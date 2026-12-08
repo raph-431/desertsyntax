@@ -1,7 +1,7 @@
 // POST /api/print/checkout  { seed | tokenId, variant, country, level }
 // Prices the book again and returns a Stripe Checkout URL. No wallet needed: any edition can be printed.
 import Stripe from 'stripe';
-import { VARIANTS, COUNTRIES, LEVELS, PRICING, SITE } from '../../lib/config.js';
+import { VARIANTS, COUNTRIES, LEVELS, PRICING, SITE, printOpen, PRINT_OPENS_TEXT } from '../../lib/config.js';
 import { resolveSeed } from '../../lib/chain.js';
 import { quote } from '../../lib/lulu.js';
 import { priceFor } from '../../lib/price.js';
@@ -9,6 +9,7 @@ import { priceFor } from '../../lib/price.js';
 const json = (o, s = 200) => Response.json(o, { status: s });
 
 export async function POST(request) {
+  if (!printOpen()) return json({ error: PRINT_OPENS_TEXT }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: 'bad request' }, 400); }
   const { variant, country, level } = b, v = VARIANTS[variant];
   if (!v || v.offered === false || !COUNTRIES[country] || !LEVELS[level]) return json({ error: 'bad order' }, 400);

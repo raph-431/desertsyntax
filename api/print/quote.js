@@ -1,6 +1,6 @@
 // GET /api/print/quote?seed=0x…  or  ?token=12   &variant=cream&country=US
 // → the seed and, per shipping level, what the buyer pays. Any edition can be printed, minted or not.
-import { VARIANTS, COUNTRIES, LEVELS, PRICING, CONTACT, ON_VERCEL } from '../../lib/config.js';
+import { VARIANTS, COUNTRIES, LEVELS, PRICING, CONTACT, ON_VERCEL, printOpen, PRINT_OPENS_TEXT } from '../../lib/config.js';
 import { resolveSeed } from '../../lib/chain.js';
 import { quote } from '../../lib/lulu.js';
 import { priceFor } from '../../lib/price.js';
@@ -14,6 +14,8 @@ export async function GET(request) {
   if (!COUNTRIES[country]) return json({ error: 'country not offered' }, 400);
   try {
     const { seed, tokenId } = await resolveSeed({ seed: q.get('seed'), token: q.get('token') });
+    if (!printOpen()) return json({ seed, tokenId, variant, country, closed: PRINT_OPENS_TEXT, levels: {}, contact: CONTACT,
+      variants: {}, countries: Object.fromEntries(Object.entries(COUNTRIES).map(([k, x]) => [k, x.name])) });
     const levels = {};
     for (const level of Object.keys(LEVELS)) {
       const lq = await quote({ sku: v.sku, pages: PRICING.quotePages, country, level });
