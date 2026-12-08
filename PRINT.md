@@ -46,7 +46,7 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 1. `npm install` in `website/`.
 2. `.env` in `website/` (already git-ignored) with the variables above, plus `CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` and `SITE_URL=http://localhost:3000`.
 3. `brew install stripe/stripe-cli/stripe`, `stripe login`, then `stripe listen --forward-to localhost:3000/api/stripe-webhook` and copy its `whsec_…` into `.env`.
-4. `node --env-file=.env scripts/dev.mjs`, open `http://localhost:3000/print/?token=0` with the wallet that holds token 0 on Base Sepolia, pay with card `4242 4242 4242 4242`, any future date, any CVC.
+4. `node --env-file=.env scripts/dev.mjs`, open `http://localhost:3000/print/?token=0` with the wallet that holds token 0 on Base (the contract in `lib/config.js`), pay with card `4242 4242 4242 4242`, any future date, any CVC.
 5. The thanks page follows the order; the job appears in the Lulu sandbox dashboard.
 
 ## Go live (plan of 2026-12-02; state then: functions deployed but unconfigured, no webhooks registered anywhere, Stripe account not activated)

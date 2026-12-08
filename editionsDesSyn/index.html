@@ -179,7 +179,7 @@
 <main>
   <header class="masthead">
     <h1>Desert Syntax <b>·</b> Generative Editions</h1>
-    <span class="tracked" id="netline">Test · Base Sepolia</span><span class="tracked" id="counter"></span>
+    <span class="tracked" id="netline">Base</span><span class="tracked" id="counter"></span>
   </header>
 
   <section>
@@ -248,14 +248,16 @@
 <script src="src/book-renderer.js"></script>
 <script>
 (function () {
-  // ---- configuration: Base Sepolia test deployment (switch to Base mainnet in one place) ----
+  // ---- configuration: Base mainnet since 2026-12-08 (the Base Sepolia test: token 0x932E17a326b63CcdEe10DcDcf465544872fCB296, minter 0x183E0f9946280892B8B0D90eDb0EFEe95774848e) ----
   var CONFIG = {
-    chainId: 84532, chainHex: '0x14a34', chainName: 'Base Sepolia',
-    token: '0x932E17a326b63CcdEe10DcDcf465544872fCB296',   // Desert Syntax Editions (ABX SeriesCode, max 100)
-    minter: '0x183E0f9946280892B8B0D90eDb0EFEe95774848e',  // EditionMinter (book/solidity/src/EditionMinter.sol): minter + seed source
-    rpc: 'https://base-sepolia-rpc.publicnode.com',
-    explorer: 'https://sepolia.basescan.org',
-    currency: { name: 'Sepolia Ether', symbol: 'ETH', decimals: 18 }
+    chainId: 8453, chainHex: '0x2105', chainName: 'Base',
+    token: '0x34a1E70Ce0E8dE5D3Feb931EeADF128047a775C7',   // Desert Syntax Editions (ABX SeriesCode, max 100, royalty 10%)
+    minter: '0x49Ac6177a25a531DcbEa495473eF2D1b8Fab4426',  // EditionMinter (book/solidity/src/EditionMinter.sol): minter + seed source, five per wallet
+    rpc: 'https://base-rpc.publicnode.com',
+    explorer: 'https://basescan.org',
+    currency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+    opens: Date.UTC(2026, 11, 11, 17, 0, 0), // the sale opens Thursday 2026-12-11 at 12 pm Eastern / 9 am Pacific (the unpause is the author's step)
+    opensText: 'Thursday, December 11 at 12 pm Eastern / 9 am Pacific'
   };
   // function selectors (keccak256 of the signature, first 4 bytes) and the Transfer topic
   var SEL = {
@@ -312,6 +314,8 @@
       s.left = s.cap - s.minted; sale = s; return s;
     });
   }
+  // paused with everything else in place = not open yet: the page says when (and keeps refreshing the sale every 20 s)
+  function opensWhen() { return Date.now() < CONFIG.opens ? 'Minting opens ' + CONFIG.opensText + '. Browse the editions until then.' : 'Minting opens in a moment. The page refreshes by itself.'; }
   function why(s) {
     if (!s.isMinter) return 'not open yet (minter not assigned)';
     if (!s.isSeedSource) return 'not open yet (seed source not assigned)';
@@ -346,7 +350,7 @@
     var minted = cur.id !== null;
     $('#mintbtn').disabled = !sale.open;
     if (minted) say(cur.hash ? 'Minted: edition #' + cur.id + ' is yours.' : cur.mine ? 'Edition #' + cur.id + ' is yours.' : 'Edition #' + cur.id + ' is minted. Choose one of the five to mint your own.');
-    else if (!sale.open) say('The sale is ' + why(sale) + '.');
+    else if (!sale.open) say(sale.paused && sale.isMinter && sale.isSeedSource ? opensWhen() : 'The sale is ' + why(sale) + '.');
     else if (!account) say('Mint: the wallet connects to ' + CONFIG.chainName + ', then asks you to confirm one free transaction.');
     else if (quota !== null && quota <= 0n) { $('#mintbtn').disabled = true; say('This wallet has minted its ' + PER_WALLET + ' editions. Each wallet may mint ' + PER_WALLET + '.'); }
     else say('Ready. Mint: the wallet asks you to confirm one free transaction on ' + CONFIG.chainName + '.' + (quota !== null ? ' This wallet may mint ' + quota + ' more.' : ''));
