@@ -179,7 +179,7 @@
 <main>
   <header class="masthead">
     <h1>Desert Syntax <b>·</b> Generative Editions</h1>
-    <span class="tracked" id="netline">Test · Base Sepolia</span>
+    <span class="tracked" id="netline">Test · Base Sepolia</span><span class="tracked" id="counter"></span>
   </header>
 
   <section>
@@ -318,7 +318,11 @@
     if (s.left <= 0n) return 'sold out';
     return 'open';
   }
-  function paintSale() { status(); } // the sale numbers are not shown on the page (removed 2026-12-01); the state drives the message
+  // the counter under the title (minted / remaining, refreshed every 20 s) and the state-driven message
+  function paintSale(s) {
+    if (s) $('#counter').textContent = s.minted + ' minted \u00b7 ' + (s.left > 0n ? s.left + ' remaining' : 'none remaining') + ' of ' + s.cap;
+    status();
+  }
   var holdErr = 0; // an error stays on the page for a while: status() would replace it within a moment (chain change, sale refresh)
   function say(t, err) { var m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; holdErr = err ? Date.now() + 15000 : 0; try { console[err ? 'warn' : 'info']('page: ' + t); } catch (x) {} } // also logged, so a message that went by can be read in the console
   function paintAcct() { $('#acct').textContent = account ? 'wallet ' + short(account) : ''; $('#connectbtn').hidden = !!account; }
@@ -715,7 +719,7 @@
     seedOf(id).then(function (seed) { select(seed, id); })
       .catch(function (e) { say('Edition #' + id + ': ' + e.message, true); try { history.replaceState(null, '', location.pathname); } catch (x) {} });
   })();
-  setInterval(function () { readSale().then(paintSale).catch(function () {}); }, 20000);
+  setInterval(function () { readSale().then(paintSale).catch(function () {}); }, 20000); // the counter follows the sale
   window.__ED = { config: CONFIG, readSale: readSale, select: select, openReader: openReader, printBook: printBook, findMine: findMine, state: function () { return { sale: sale, account: account, current: cur, mine: MINE }; } };
 })();
 </script>
