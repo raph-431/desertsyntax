@@ -209,8 +209,8 @@
           <p class="msg"><span id="msg">Reading the contract…</span><span id="acct"></span></p>
           <div class="keep tracked">
             <div>seed <span id="e-seed"></span><button type="button" id="e-copyseed" title="Copy the full seed">copy</button></div>
-            <div id="e-minted" hidden><a id="e-token" target="_blank" rel="noopener">token</a><span id="e-txw" hidden> · <a id="e-tx" target="_blank" rel="noopener">transaction</a></span> · <a id="e-link">page link</a><button type="button" id="e-copy" title="Copy this edition's link">copy</button></div>
-            <div id="e-save" hidden>to come back to it later: save the page link, or connect this wallet again</div>
+            <div><span id="e-minted" hidden><a id="e-token" target="_blank" rel="noopener">token</a><span id="e-txw" hidden> · <a id="e-tx" target="_blank" rel="noopener">transaction</a></span> · </span><a id="e-link">page link</a><button type="button" id="e-copy" title="Copy this edition's link">copy</button></div>
+            <div id="e-save" hidden></div>
           </div>
         </div>
       </div>
@@ -269,6 +269,7 @@
     sale: '0x6ad1fe02',          // EditionMinter.sale() -> (bool open, uint256 minted, uint256 cap, bool paused, bool isMinter, bool isSeedSource)
     available: '0x6932854f',     // EditionMinter.available(bytes32 seed) -> bool
     tokenParam: '0x6bd39222',    // token.tokenParam(uint256 id, bytes32 key) -> (bytes32 value, bool isHash, bool isSet)
+    editionOf: '0xf0089080',     // EditionMinter.editionOf(bytes32 seed) -> uint256 (token id + 1; 0 = not minted)
     remainingFor: '0x24c0c499',  // EditionMinter.remainingFor(address) -> uint256 (editions this wallet may still mint; 5 per wallet)
     balanceOf: '0x70a08231',     // token.balanceOf(address) -> uint256
     ownerOf: '0x6352211e'        // token.ownerOf(uint256 id) -> address (reverts when not minted)
@@ -278,7 +279,7 @@
 
   var B = window.__BOOK, DS = window.DSBook, DC = window.DSCovers, DV = window.DesertVignettes;
   var $ = function (s) { return document.querySelector(s); };
-  var DEEP = /[?&]token=(\d+)/.exec(location.search); // read now: selecting an edition rewrites the URL
+  var DEEP = /[?&]token=(\d+)/.exec(location.search), DEEPSEED = /[?&]seed=(0x[0-9a-fA-F]{64})\b/.exec(location.search); // read now: selecting an edition rewrites the URL
 
   // ---- theme (same key as the main page) ----
   var toggle = $('.theme-toggle');
@@ -319,7 +320,7 @@
     });
   }
   // paused with everything else in place = not open yet: the page says when (and keeps refreshing the sale every 20 s)
-  function opensWhen() { return Date.now() < CONFIG.opens ? 'Minting opens ' + CONFIG.opensText + '. Browse the editions until then.' : 'Minting opens in a moment. The page refreshes by itself.'; }
+  function opensWhen() { return Date.now() < CONFIG.opens ? 'Minting opens ' + CONFIG.opensText + '. Browse until then: to mint an edition you like, save its page link.' : 'Minting opens in a moment. The page refreshes by itself.'; }
   function why(s) {
     if (!s.isMinter) return 'not open yet (minter not assigned)';
     if (!s.isSeedSource) return 'not open yet (seed source not assigned)';
@@ -374,18 +375,22 @@
     $('#e-minted').hidden = !minted; $('#e-txw').hidden = !cur.hash;
     if (minted) {
       $('#e-token').textContent = 'token #' + cur.id; $('#e-token').href = CONFIG.explorer + '/nft/' + CONFIG.token + '/' + cur.id;
-      $('#e-link').href = location.pathname + '?token=' + cur.id;
       if (cur.hash) $('#e-tx').href = CONFIG.explorer + '/tx/' + cur.hash;
     }
+    $('#e-link').href = pageLink();
     document.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === seed); });
-    try { history.replaceState(null, '', minted ? location.pathname + '?token=' + cur.id : location.pathname); } catch (e) {}
+    try { history.replaceState(null, '', pageLink()); } catch (e) {} // the URL carries the edition: a bookmark or a copied address brings it back
     status(); sizeTiles();
   }
+  // the page link: ?token=N for a minted edition (the seed is read from the contract), ?seed=0x… for one that is not (the
+  // seed is the edition: whoever keeps the link can come back and mint it, first come first served)
+  function pageLink() { return location.pathname + (cur.id !== null ? '?token=' + cur.id : '?seed=' + cur.seed); }
   // the label and the come-back hint, from whether the edition shown is the visitor's (minted here, or found in the wallet)
   function paintMine() {
     var minted = cur.id !== null; cur.mine = cur.mine || (minted && isMine(cur.id));
     $('#e-label').innerHTML = minted ? 'Edition <b>#' + cur.id + '</b> \u00b7 ' + cur.ed.id + (cur.mine ? ' \u00b7 yours' : '') : 'Edition ' + cur.ed.id + ' \u00b7 not minted';
-    $('#e-save').hidden = !(minted && cur.mine);
+    $('#e-save').hidden = minted && !cur.mine;
+    $('#e-save').textContent = minted ? 'to come back to it later: save the page link, or connect this wallet again' : 'to mint it later: save the page link (the seed is in it)';
   }
   // the five candidates take exactly the panel's height: five equal tiles (3:4) whose width follows. The panel's width
   // depends on theirs, so a few passes settle it; under 700px the tiles wrap under the panel at their own size.
@@ -740,18 +745,26 @@
   $('#printbtn').onclick = function () { location.href = printUrl(); };
   paintPrint();
   function copy(text, done) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { say(done); }, function () { say(text); }); }
-  $('#e-copy').onclick = function () { copy(location.origin + location.pathname + '?token=' + cur.id, 'Link copied.'); };
+  $('#e-copy').onclick = function () { copy(location.origin + pageLink(), 'Link copied.'); };
   $('#e-copyseed').onclick = function () { copy(cur.seed, 'Seed copied.'); };
-  $('#e-link').onclick = function (ev) { ev.preventDefault(); copy(location.origin + location.pathname + '?token=' + cur.id, 'Link copied.'); };
+  $('#e-link').onclick = function (ev) { ev.preventDefault(); copy(location.origin + pageLink(), 'Link copied.'); };
   $('#c-contract').href = CONFIG.explorer + '/address/' + CONFIG.token; $('#c-contract').textContent = 'contract ' + short(CONFIG.token);
   $('#netline').textContent = (CONFIG.chainId === 8453 ? 'Base' : 'Test · ' + CONFIG.chainName) + ' · ' + short(CONFIG.token);
   readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function (e) { say('Could not read the contract: ' + e.message, true); });
-  // deep link: /editionsDesSyn/?token=N shows edition N in the panel (the seed is read from the contract)
+  // deep links: ?token=N shows edition N (the seed is read from the contract); ?seed=0x… shows that edition, as minted
+  // when the minter knows the seed (editionOf), otherwise ready to mint
   (function () {
-    if (!DEEP) return;
-    var id = BigInt(DEEP[1]);
-    seedOf(id).then(function (seed) { select(seed, id); })
-      .catch(function (e) { say('Edition #' + id + ': ' + e.message, true); try { history.replaceState(null, '', location.pathname); } catch (x) {} });
+    if (DEEP) {
+      var id = BigInt(DEEP[1]);
+      seedOf(id).then(function (seed) { select(seed, id); })
+        .catch(function (e) { say('Edition #' + id + ': ' + e.message, true); try { history.replaceState(null, '', location.pathname); } catch (x) {} });
+    } else if (DEEPSEED) {
+      var seed = DEEPSEED[1].toLowerCase();
+      select(seed);
+      call(CONFIG.minter, SEL.editionOf + pad(seed)).then(function (r) {
+        var t = big(r); if (t !== 0n && cur && cur.seed === seed) select(seed, t - 1n);
+      }).catch(function () {});
+    }
   })();
   setInterval(function () { readSale().then(paintSale).catch(function () {}); }, 20000); // the counter follows the sale
   window.__ED = { config: CONFIG, readSale: readSale, select: select, openReader: openReader, printBook: printBook, findMine: findMine, state: function () { return { sale: sale, account: account, current: cur, mine: MINE }; } };
