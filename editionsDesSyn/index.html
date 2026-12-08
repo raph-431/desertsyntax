@@ -201,7 +201,7 @@
             <dt>Motif</dt><dd id="e-motif"></dd>
           </dl>
           <div class="acts">
-            <div class="row"><button type="button" class="b" id="read">Read it</button><button type="button" class="b hot" id="mintbtn" disabled>Mint it (free)</button></div>
+            <div class="row"><button type="button" class="b" id="read">Read it</button><button type="button" class="b hot" id="mintbtn" disabled>Mint it (free)</button><button type="button" class="b" id="savebtn">Save edition</button></div>
             <div class="row"><button type="button" class="b" id="printbtn" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button><button type="button" class="b" id="connectbtn" title="Connect the wallet that minted, to find your editions">Connect wallet</button></div>
           </div>
           <p class="msg"><span id="msg">Reading the contract…</span><span id="acct"></span></p>
@@ -214,6 +214,11 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="sec" id="saved" hidden>
+    <div class="head"><h2>Saved</h2><span class="tracked" id="scount"></span></div>
+    <div class="grid" id="sgrid"></div>
   </section>
 
   <section class="sec" id="yours" hidden>
@@ -367,7 +372,7 @@
     cur = { seed: seed, ed: DS.edition(seed, B), id: id === undefined ? null : id, hash: hash || null, mine: !!mine };
     var ed = cur.ed, minted = cur.id !== null;
     $('#e-cover').innerHTML = DS.coverSVG(ed); $('#e-cover').classList.toggle('wide', ed.fmt.w / ed.fmt.h > 3 / 4); $('#mintbtn').hidden = minted;
-    paintMine();
+    paintMine(); paintSave();
     $('#e-cover-n').textContent = (DC.COMPS[ed.comp].src || ed.comp).toLowerCase();
     $('#e-pal').textContent = ed.pal.n; $('#e-type').textContent = ed.type.n; $('#e-fmt').textContent = ed.fmt.n; $('#e-gram').textContent = ed.grammar.join(' + '); $('#e-motif').textContent = ed.motif;
     $('#e-seed').textContent = short(seed);
@@ -516,7 +521,7 @@
       say('Sent. Waiting for the block… ' + hash);
       return waitReceipt(hash).then(function (rc) { return afterMint(hash, rc, seed); });
     }).then(function () { minting = false; }, function (e) { minting = false; status(); say('Mint: ' + errText(e), true); })
-      .then(function () { readQuota(); readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function () {}); });
+      .then(function () { readQuota(); savedGallery(); readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function () {}); });
   }
   // MetaMask answers 4100 ("not authorized") when the site was allowed on another network: its permissions are per
   // network since late 2026, and an account picked up through eth_accounts can be allowed on Base and not here.
@@ -564,6 +569,42 @@
       return word(r, 0);
     });
   }
+  // ---- saved editions: seeds kept in this browser (localStorage, this device only), recalled in a section below the panel ----
+  // The seed is the whole edition, so that is all that is stored. A saved seed that turns out minted (editionOf) shows
+  // its token number. The edition link stays the way to carry an edition to another device.
+  var SAVED_KEY = 'ds.saved', SAVED = [], SAVED_IDS = {}; // seeds in saving order; seed -> token id once known minted
+  function loadSaved() { try { var v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); SAVED = Array.isArray(v) ? v.filter(function (x) { return /^0x[0-9a-f]{64}$/.test(x); }) : []; } catch (e) { SAVED = []; } }
+  function storeSaved() { try { localStorage.setItem(SAVED_KEY, JSON.stringify(SAVED)); return true; } catch (e) { say('This browser does not keep saved editions here (private window, or site data blocked). Copy the edition link instead.', true); return false; } }
+  function isSaved(seed) { return SAVED.indexOf(seed) >= 0; }
+  function toggleSave() {
+    if (!cur) return; var seed = cur.seed;
+    if (isSaved(seed)) { SAVED = SAVED.filter(function (x) { return x !== seed; }); if (storeSaved()) say('Removed from the saved editions.'); }
+    else { SAVED.push(seed); if (storeSaved()) say('Saved in this browser: see Saved below. It stays on this device only, so copy the edition link too.'); }
+    paintSave(); savedGallery();
+  }
+  function paintSave() { var b = $('#savebtn'), on = !!cur && isSaved(cur.seed); b.textContent = on ? 'Saved \u2713' : 'Save edition'; b.title = on ? 'Saved in this browser. Click to remove it from the list.' : 'Keep this edition in this browser, to come back to it later'; }
+  function savedGallery() {
+    var g = $('#sgrid'), seeds = SAVED.slice().reverse();
+    if (!seeds.length) { g.innerHTML = ''; $('#saved').hidden = true; return; }
+    function paint() {
+      g.innerHTML = '';
+      seeds.forEach(function (seed) {
+        var id = SAVED_IDS[seed], w = document.createElement('div'); w.className = 'cell';
+        w.appendChild(coverButton(seed, id === undefined ? '' : '#' + id, function () { pick(seed, id); })); g.appendChild(w);
+      });
+      if (cur) g.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === cur.seed); });
+      $('#scount').textContent = seeds.length + (seeds.length === 1 ? ' edition' : ' editions') + ' in this browser'; $('#saved').hidden = false;
+    }
+    paint();
+    calls(seeds.map(function (seed) { return { to: CONFIG.minter, data: SEL.editionOf + pad(seed) }; })).then(function (rs) {
+      var changed = false;
+      rs.forEach(function (r, k) { if (r && r.length >= 66) { var t = big(r); if (t !== 0n && SAVED_IDS[seeds[k]] === undefined) { SAVED_IDS[seeds[k]] = t - 1n; changed = true; } } });
+      if (changed) paint();
+    }).catch(function () {});
+  }
+  loadSaved();
+  $('#savebtn').onclick = toggleSave;
+
   // ---- the covers: five candidates from random seeds beside the panel, and the minted editions below; a cover only selects ----
   function randomSeed() { var a = new Uint8Array(32); crypto.getRandomValues(a); return '0x' + Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
   function coverButton(seed, label, onclick, sub) { // sub: the second line under the cover; by default the recipe (palette, type, format)
@@ -748,6 +789,7 @@
   $('#c-contract').href = CONFIG.explorer + '/address/' + CONFIG.token; $('#c-contract').textContent = 'contract ' + short(CONFIG.token);
   $('#netline').textContent = (CONFIG.chainId === 8453 ? 'Base' : 'Test · ' + CONFIG.chainName) + ' · ' + short(CONFIG.token);
   readSale().then(function (s) { paintSale(s); mintedGallery(s); }).catch(function (e) { say('Could not read the contract: ' + e.message, true); });
+  savedGallery();
   // deep links: ?token=N shows edition N (the seed is read from the contract); ?seed=0x… shows that edition, as minted
   // when the minter knows the seed (editionOf), otherwise ready to mint
   (function () {
