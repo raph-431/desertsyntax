@@ -1,4 +1,11 @@
 {
+  "rewrites": [
+    { "source": "/", "destination": "/editionsDesSyn/index.html" }
+  ],
+  "redirects": [
+    { "source": "/editionsDesSyn", "destination": "/", "permanent": false },
+    { "source": "/editionsDesSyn/", "destination": "/", "permanent": false }
+  ],
   "functions": {
     "api/stripe-webhook.js": {
       "maxDuration": 300,
