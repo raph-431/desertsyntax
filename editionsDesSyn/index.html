@@ -377,12 +377,13 @@
       if (cur.hash) $('#e-tx').href = CONFIG.explorer + '/tx/' + cur.hash;
     }
     document.querySelectorAll('.cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === seed); });
-    try { history.replaceState(null, '', pageLink()); } catch (e) {} // the URL carries the edition: a bookmark or a copied address brings it back
+    try { history.replaceState(null, '', pageLink()); } catch (e) {} // a minted edition's address is a bookmark; an unminted one leaves the address bare
     status(); sizeTiles();
   }
   // the address bar follows the panel: ?token=N for a minted edition (the seed is read from the contract), ?seed=0x… for
   // one that is not (the seed is the edition: whoever keeps the address can come back and mint it, first come first served)
-  function pageLink() { return location.pathname + (cur.id !== null ? '?token=' + cur.id : '?seed=' + cur.seed); }
+  // the address bar carries a minted edition (?token=N) and nothing for an unminted one; a ?seed= link is still read (DEEPSEED) for anyone who saved one before 2026-12-10
+  function pageLink() { return location.pathname + (cur.id !== null ? '?token=' + cur.id : ''); }
   // the label and the come-back hint, from whether the edition shown is the visitor's (minted here, or found in the wallet)
   function paintMine() {
     var minted = cur.id !== null; cur.mine = cur.mine || (minted && isMine(cur.id));
