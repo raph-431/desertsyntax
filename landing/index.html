@@ -7,9 +7,9 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>Desert Syntax</title>
-  <meta name="description" content="Desert Syntax — The Book, the Machine, the Community. Live performance October 24, 2026 in Marfa, TX. Book release December 11, 2026.">
+  <meta name="description" content="Desert Syntax — The Book, the Machine, the Community. Live performance October 24, 2026 in Marfa, TX. Book release December 10, 2026.">
   <meta property="og:title" content="Desert Syntax">
-  <meta property="og:description" content="The Book, the Machine, the Community. Live performance October 24, 2026 in Marfa, TX. Book release December 11, 2026.">
+  <meta property="og:description" content="The Book, the Machine, the Community. Live performance October 24, 2026 in Marfa, TX. Book release December 10, 2026.">
   <meta property="og:image" content="https://desertsyntax.com/trailer-poster.jpg">
   <style>
     /* Layout: the masthead centred at the top; below it the trailer beside the dates column, the pair centred as one group, the trailer level with the countdown. */
@@ -187,7 +187,7 @@
 
   <div class="line">
     <div class="stop" id="stop-1" tabindex="0">
-      <span class="day">11 December 2026</span>
+      <span class="day">10 December 2026</span>
       <span class="meta">12 PM New York · 9 AM Pacific · 6 PM CET · Free to mint</span>
       <h2>The Book Release</h2>
       <p class="body">The 31 chapters written in Marfa release as a fully generative edition, complete with an introduction and a visual map of the text. Each seed sets a distinct cover, palette, type, and visual grammar. Mint it free onchain, order a printed copy, or both!</p>
@@ -280,10 +280,10 @@
     if (e.key === "t" || e.key === "T") { e.preventDefault(); setTheme(currentTheme() === "day" ? "night" : "day"); }
   });
 
-  // ---- countdown to the next date (Oct 24: Marfa time, CDT; Dec 11: 12 pm New York = 9 am Pacific = 6 pm CET = 17:00 UTC, the mint's opening, set 2026-12-09)
+  // ---- countdown to the next date (Oct 24: Marfa time, CDT; Dec 10: 12 pm New York = 9 am Pacific = 6 pm CET = 17:00 UTC, the mint's opening, set 2026-12-09)
   var EVENTS = [
     { name: 'The Live Performance', start: Date.UTC(2026, 9, 24, 16, 0), end: Date.UTC(2026, 9, 24, 20, 0) },
-    { name: 'The Book Release',     start: Date.UTC(2026, 11, 11, 17, 0), end: Date.UTC(2026, 11, 12, 17, 0) }
+    { name: 'The Book Release',     start: Date.UTC(2026, 11, 10, 17, 0), end: Date.UTC(2026, 11, 11, 17, 0) }
   ];
   var count = document.getElementById('count');
   var label = document.getElementById('count-label');

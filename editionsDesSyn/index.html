@@ -260,8 +260,8 @@
     rpc: 'https://base-rpc.publicnode.com',
     explorer: 'https://basescan.org',
     currency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-    opens: Date.UTC(2026, 11, 11, 17, 0, 0), // the sale opens Thursday 2026-12-11 at 12 pm Eastern / 9 am Pacific (the unpause is the author's step)
-    opensText: 'Thursday, December 11 at 12 pm Eastern / 9 am Pacific'
+    opens: Date.UTC(2026, 11, 10, 17, 0, 0), // the sale opens Thursday 2026-12-10 at 12 pm Eastern / 9 am Pacific (the unpause is the author's step)
+    opensText: 'Thursday, December 10 at 12 pm Eastern / 9 am Pacific'
   };
   // print orders are closed until the same moment (PRINT_OPENS in lib/config.js, the API refuses before it): the buttons are greyed out and say when
   function printOpen() { return Date.now() >= CONFIG.opens; }
