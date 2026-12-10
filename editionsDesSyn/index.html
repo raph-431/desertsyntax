@@ -672,19 +672,22 @@
   };
   function mintedGallery(s) {
     var n = Number(s.minted); if (!n) { $('#minted').hidden = true; return; }
-    var ids = []; for (var i = Math.max(0, n - 24); i < n; i++) ids.push(i);
+    var ids = []; for (var i = 0; i < n; i++) ids.push(i); // every minted edition (all 100 once sold out), newest first
     // two lines under each cover: the edition number, then the wallet holding it (ownerOf: the minter unless the token
     // changed hands) as its first five digits
     var owners = calls(ids.map(function (id) { return { to: CONFIG.token, data: SEL.ownerOf + pad('0x' + id.toString(16)) }; })).catch(function () { return []; });
-    Promise.all([Promise.all(ids.map(function (id) { return seedOf(BigInt(id)).then(function (seed) { return { id: id, seed: seed }; }, function () { return null; }); })), owners]).then(function (both) {
-      var rows = both[0], own = both[1], g = $('#mgrid'); g.innerHTML = '';
+    // the seeds in one batch too (tokenParam per id), instead of one request per token
+    var seeds = calls(ids.map(function (id) { return { to: CONFIG.token, data: SEL.tokenParam + pad('0x' + id.toString(16)) + pad(SEED_KEY) }; })).catch(function () { return []; });
+    Promise.all([seeds, owners]).then(function (both) {
+      var own = both[1], g = $('#mgrid'); g.innerHTML = '';
+      var rows = ids.map(function (id, k) { var r = both[0][k]; return r && r.length >= 194 && big(word(r, 2)) !== 0n ? { id: id, seed: word(r, 0) } : null; });
       rows.forEach(function (r, k) { var o = own[k]; r && (r.owner = o && o.length >= 66 ? '0x' + o.slice(-40) : null); });
       rows.filter(Boolean).reverse().forEach(function (r) {
         var who = r.owner ? 'minter ' + r.owner.slice(0, 7) + (account && r.owner === account.toLowerCase() ? ' \u00b7 yours' : '') : '';
         var w = document.createElement('div'); w.className = 'cell'; w.appendChild(coverButton(r.seed, '#' + r.id, function () { pick(r.seed, BigInt(r.id)); }, who)); g.appendChild(w);
       });
       if (cur) document.querySelectorAll('#mgrid .cvr').forEach(function (c) { c.classList.toggle('shown', c.dataset.seed === cur.seed); });
-      $('#mcount').textContent = n + ' minted' + (n > 24 ? ' \u00b7 last 24 shown' : ''); $('#minted').hidden = false;
+      $('#mcount').textContent = n + ' minted'; $('#minted').hidden = false;
     });
   }
 
