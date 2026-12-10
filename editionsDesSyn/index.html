@@ -216,7 +216,7 @@
   </section>
 
   <section class="sec" id="saved" hidden>
-    <div class="head"><h2>Saved</h2><span class="tracked" id="scount"></span></div>
+    <div class="head"><h2>Saved</h2><span class="tracked" id="scount"></span><a href="#" class="tracked" id="sreset" title="Forget every saved edition in this browser">reset</a></div>
     <div class="grid" id="sgrid"></div>
   </section>
 
@@ -578,6 +578,15 @@
     else { SAVED.push(seed); if (storeSaved()) say('Saved in this browser: see Saved below. It stays on this device only.'); }
     paintSave(); savedGallery();
   }
+  // "reset" beside the Saved count: a first click asks, a second within five seconds forgets every saved seed in this browser
+  var resetArmed = null;
+  $('#sreset').onclick = function (e) {
+    e.preventDefault();
+    if (!resetArmed) { this.textContent = 'forget all ' + SAVED.length + '?'; resetArmed = setTimeout(function () { resetArmed = null; $('#sreset').textContent = 'reset'; }, 5000); return; }
+    clearTimeout(resetArmed); resetArmed = null; this.textContent = 'reset';
+    SAVED = []; SAVED_IDS = {}; storeSaved(); paintSave(); savedGallery();
+    say('Saved editions forgotten in this browser.');
+  };
   function paintSave() { var b = $('#savebtn'), on = !!cur && isSaved(cur.seed); b.textContent = on ? 'Saved \u2713' : 'Save edition'; b.title = on ? 'Saved in this browser. Click to remove it from the list.' : 'Keep this edition in this browser, to come back to it later'; }
   function savedGallery() {
     var g = $('#sgrid'), seeds = SAVED.slice().reverse();
