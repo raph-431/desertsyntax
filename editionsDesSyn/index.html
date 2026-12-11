@@ -674,6 +674,7 @@
     }).catch(function (e) { finding = false; if (!quiet) say('Your editions: ' + errText(e), true); });
   }
   function yoursGallery() {
+    paintSaveBook();
     var g = $('#ygrid'); g.innerHTML = '';
     MINE.slice().reverse().forEach(function (m) {
       var w = document.createElement('div'); w.className = 'cell'; w.appendChild(coverButton(m.seed, '#' + m.id, function () { pick(m.seed, m.id, true); })); g.appendChild(w);
@@ -748,7 +749,7 @@
   // "Generate another" lands on the same chapter whatever the new book's front matter and continuation pages do
   function renderReader(at) {
     readerTitle = cur.id === null ? 'edition ' + cur.ed.id : 'edition #' + cur.id;
-    $('#mintthis').hidden = cur.id !== null || !(sale && sale.open); $('#another').hidden = cur.id !== null; $('#savebook').hidden = cur.id === null;
+    $('#mintthis').hidden = cur.id !== null || !(sale && sale.open); $('#another').hidden = cur.id !== null; paintSaveBook();
     ed = cur.ed; ready = false; view = 'read'; stage.dataset.view = 'read'; bk.innerHTML = ''; pgs = [];
     reader.style.setProperty('--tbl', 'color-mix(in srgb,' + ed.pal.bg + ' 58%,' + ed.pal.ink + ')'); reader.style.setProperty('--hud', ed.pal.bg);
     $('#rtitle').textContent = readerTitle + (cur.id === null ? '' : ' \u00b7 ' + ed.id); $('#pos').textContent = '…';
@@ -786,10 +787,16 @@
   $('#printorder').onclick = function () { location.href = printUrl(); };
   // Save the book (2026-12-11): the token's own document, read from the chain (tokenURI → metadata → animation_url) and
   // downloaded byte for byte as one HTML file: the whole book with its reader and fonts, readable offline, no site needed
+  // for the owner: on when the connected wallet holds this edition, off with a word on another's, hidden on an unminted one
+  var SAVE_TITLE = 'Download this edition as it is on chain: one HTML file with the whole book, readable offline';
+  function paintSaveBook() {
+    var b = $('#savebook'); if (!cur) return; var minted = cur.id !== null, mine = minted && (cur.mine || isMine(cur.id));
+    b.hidden = !minted; b.disabled = !mine; b.title = mine ? SAVE_TITLE : 'For the owner of this edition: connect the wallet that holds it';
+  }
   var saveLabel = null;
   function saveSay(t, ms) { var b = $('#savebook'); if (saveLabel === null) saveLabel = b.textContent; b.textContent = t; clearTimeout(saveSay.t); if (ms) saveSay.t = setTimeout(function () { b.textContent = saveLabel; }, ms); }
   $('#savebook').onclick = function () {
-    if (!cur || cur.id === null) return;
+    if (!cur || cur.id === null || !(cur.mine || isMine(cur.id))) return;
     var id = cur.id, b = $('#savebook'); b.disabled = true; saveSay('Reading the chain\u2026');
     call(CONFIG.token, SEL.tokenURI + pad('0x' + id.toString(16))).then(function (r) {
       var meta = JSON.parse(new TextDecoder().decode(dataBytes(new TextDecoder().decode(abiBytes(r)))));
