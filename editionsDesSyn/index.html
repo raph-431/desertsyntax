@@ -133,7 +133,6 @@
     #rtitle { opacity: .6; }
     #hud #printorder { opacity: 1; border: 1px solid currentColor; padding: 6px 12px; margin-right: 8px; }
     #hud #printorder:disabled { opacity: .35; cursor: default; }
-    #hud #savebook:disabled { opacity: .5; cursor: default; }
     /* PDF (printBook, not offered on the page for now): the browser's print engine, one book page per sheet (the @page size is set per edition by the script) */
     @media print {
       html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; height: auto !important; }
@@ -787,12 +786,8 @@
   $('#printorder').onclick = function () { location.href = printUrl(); };
   // Save the book (2026-12-11): the token's own document, read from the chain (tokenURI → metadata → animation_url) and
   // downloaded byte for byte as one HTML file: the whole book with its reader and fonts, readable offline, no site needed
-  // for the owner: on when the connected wallet holds this edition, off with a word on another's, hidden on an unminted one
-  var SAVE_TITLE = 'Download this edition as it is on chain: one HTML file with the whole book, readable offline';
-  function paintSaveBook() {
-    var b = $('#savebook'); if (!cur) return; var minted = cur.id !== null, mine = minted && (cur.mine || isMine(cur.id));
-    b.hidden = !minted; b.disabled = !mine; b.title = mine ? SAVE_TITLE : 'For the owner of this edition: connect the wallet that holds it';
-  }
+  // for the owner only: shown when the connected wallet holds this edition, absent otherwise
+  function paintSaveBook() { if (cur) $('#savebook').hidden = !(cur.id !== null && (cur.mine || isMine(cur.id))); }
   var saveLabel = null;
   function saveSay(t, ms) { var b = $('#savebook'); if (saveLabel === null) saveLabel = b.textContent; b.textContent = t; clearTimeout(saveSay.t); if (ms) saveSay.t = setTimeout(function () { b.textContent = saveLabel; }, ms); }
   $('#savebook').onclick = function () {
