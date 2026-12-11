@@ -133,6 +133,7 @@
     #rtitle { opacity: .6; }
     #hud #printorder { opacity: 1; border: 1px solid currentColor; padding: 6px 12px; margin-right: 8px; }
     #hud #printorder:disabled { opacity: .35; cursor: default; }
+    #hud #savebook:disabled { opacity: .5; cursor: default; }
     /* PDF (printBook, not offered on the page for now): the browser's print engine, one book page per sheet (the @page size is set per edition by the script) */
     @media print {
       html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; height: auto !important; }
@@ -162,7 +163,7 @@
       #pgrid .im { height: auto; width: auto; }
       #hud { font-size: 9px; padding: 0 6px; }
       #hud .hc { gap: 6px; }
-      #hud #back, #hud #mintthis, #hud #printorder { padding: 5px 7px; }
+      #hud #back, #hud #mintthis, #hud #savebook, #hud #printorder { padding: 5px 7px; }
       #rtitle, #hud #all { display: none; }
     }
   </style>
@@ -240,7 +241,7 @@
   <div id="hud">
     <div class="hl"><button type="button" id="back">&larr; Back</button><span id="rtitle"></span><button type="button" id="another" hidden title="Draw a new seed and open that edition at this chapter">Generate another</button></div>
     <div class="hc"><button type="button" id="prev" aria-label="Previous page">&larr;</button><span id="pos"></span><button type="button" id="next" aria-label="Next page">&rarr;</button><button type="button" id="all" aria-pressed="false">All pages</button></div>
-    <div class="hr"><button type="button" id="printorder" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button><button type="button" id="mintthis" hidden>Mint it (free)</button></div>
+    <div class="hr"><button type="button" id="savebook" hidden title="Download this edition as it is on chain: one HTML file with the whole book, readable offline">Save the book</button><button type="button" id="printorder" title="A pocket paperback of this edition, printed on demand">Order a printed copy ($15)</button><button type="button" id="mintthis" hidden>Mint it (free)</button></div>
   </div>
 </div>
 
@@ -275,7 +276,8 @@
     editionOf: '0xf0089080',     // EditionMinter.editionOf(bytes32 seed) -> uint256 (token id + 1; 0 = not minted)
     remainingFor: '0x24c0c499',  // EditionMinter.remainingFor(address) -> uint256 (editions this wallet may still mint; 5 per wallet)
     balanceOf: '0x70a08231',     // token.balanceOf(address) -> uint256
-    ownerOf: '0x6352211e'        // token.ownerOf(uint256 id) -> address (reverts when not minted)
+    ownerOf: '0x6352211e',       // token.ownerOf(uint256 id) -> address (reverts when not minted)
+    tokenURI: '0xc87b56dd'       // token.tokenURI(uint256 id) -> string (a data: URI holding the metadata, whose animation_url is the book)
   };
   var TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
   var SEED_KEY = '0x' + '7365656400000000000000000000000000000000000000000000000000000000'; // "seed" as bytes32
@@ -310,6 +312,14 @@
   function pad(hex) { return hex.replace(/^0x/, '').toLowerCase().padStart(64, '0'); }
   function word(result, i) { return '0x' + result.slice(2 + 64 * i, 66 + 64 * i); }
   function big(hex) { return BigInt(hex); }
+  // an ABI-encoded dynamic bytes/string result (offset, length, data) as bytes
+  function abiBytes(result) { var len = Number(big(word(result, 1))), hex = result.slice(130, 130 + len * 2), out = new Uint8Array(len); for (var i = 0; i < len; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16); return out; }
+  // the bytes of a data: URI (base64 or percent-encoded)
+  function dataBytes(uri) {
+    var m = /^data:([^,]*?)(;base64)?,([\s\S]*)$/.exec(uri); if (!m) throw new Error('not a data URI');
+    if (!m[2]) return new TextEncoder().encode(decodeURIComponent(m[3]));
+    var s = atob(m[3]), out = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out;
+  }
   function short(a) { return a.slice(0, 6) + '…' + a.slice(-4); }
 
   // ---- the sale, read live from the minter ----
@@ -738,7 +748,7 @@
   // "Generate another" lands on the same chapter whatever the new book's front matter and continuation pages do
   function renderReader(at) {
     readerTitle = cur.id === null ? 'edition ' + cur.ed.id : 'edition #' + cur.id;
-    $('#mintthis').hidden = cur.id !== null || !(sale && sale.open); $('#another').hidden = cur.id !== null;
+    $('#mintthis').hidden = cur.id !== null || !(sale && sale.open); $('#another').hidden = cur.id !== null; $('#savebook').hidden = cur.id === null;
     ed = cur.ed; ready = false; view = 'read'; stage.dataset.view = 'read'; bk.innerHTML = ''; pgs = [];
     reader.style.setProperty('--tbl', 'color-mix(in srgb,' + ed.pal.bg + ' 58%,' + ed.pal.ink + ')'); reader.style.setProperty('--hud', ed.pal.bg);
     $('#rtitle').textContent = readerTitle + (cur.id === null ? '' : ' \u00b7 ' + ed.id); $('#pos').textContent = '…';
@@ -774,6 +784,23 @@
   $('#prev').onclick = function () { step(-1); }; $('#next').onclick = function () { step(1); }; $('#all').onclick = toggleView; $('#back').onclick = closeReader;
   $('#mintthis').onclick = function () { closeReader(); $('#edition').scrollIntoView({ block: 'nearest' }); mint(); };
   $('#printorder').onclick = function () { location.href = printUrl(); };
+  // Save the book (2026-12-11): the token's own document, read from the chain (tokenURI → metadata → animation_url) and
+  // downloaded byte for byte as one HTML file: the whole book with its reader and fonts, readable offline, no site needed
+  var saveLabel = null;
+  function saveSay(t, ms) { var b = $('#savebook'); if (saveLabel === null) saveLabel = b.textContent; b.textContent = t; clearTimeout(saveSay.t); if (ms) saveSay.t = setTimeout(function () { b.textContent = saveLabel; }, ms); }
+  $('#savebook').onclick = function () {
+    if (!cur || cur.id === null) return;
+    var id = cur.id, b = $('#savebook'); b.disabled = true; saveSay('Reading the chain\u2026');
+    call(CONFIG.token, SEL.tokenURI + pad('0x' + id.toString(16))).then(function (r) {
+      var meta = JSON.parse(new TextDecoder().decode(dataBytes(new TextDecoder().decode(abiBytes(r)))));
+      if (!meta.animation_url) throw new Error('no document in the metadata');
+      var url = URL.createObjectURL(new Blob([dataBytes(meta.animation_url)], { type: 'text/html' }));
+      var a = document.createElement('a'); a.href = url; a.download = 'desert-syntax-edition-' + id + '.html'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      saveSay('Saved \u2713', 3000); say('Edition #' + id + ' saved as one HTML file: the book as it is on chain, readable offline.');
+    }).catch(function (e) { saveSay('Could not read the chain', 4000); say('Could not read edition #' + id + ' from the chain: ' + (e && e.message || e), true); })
+      .then(function () { b.disabled = false; });
+  };
   // PDF (kept, not offered on the page for now, 2026-12-01; reachable as __ED.printBook()): every page shown, no transform (the print stylesheet), the sheet sized to the edition's page; the
   // print dialog's "Save as PDF" writes the file, named after the title
   var pageStyle = document.createElement('style'); document.head.appendChild(pageStyle);
