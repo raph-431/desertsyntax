@@ -37,7 +37,7 @@ admin ──────────▶ GET  /api/print/preview?seed=…&variant
 | `SITE_URL` | `https://desertsyntax.com` (where Stripe sends people back) |
 | `ADMIN_TOKEN` | any long random string, for `/api/print/orders`, `/api/print/retry` and the deployed `/api/print/preview` |
 | `PRINT_CONTACT_EMAIL` | the studio address buyers see on the order and thanks pages (refunds, questions); Lulu also sends its job emails there instead of to the buyer |
-| optional | `PRINT_BOOK_USD` (the flat book price, default 15; the buyer pays it plus Lulu's postage), `STRIPE_TAX=1` (Stripe Tax on, books tax code; off by decision of 2026-12-02), `RPC_URL` |
+| optional | `PRINT_STUDIO_CODE` (the studio code, see "Studio orders" below), `PRINT_BOOK_USD` (the flat book price, default 15; the buyer pays it plus Lulu's postage), `STRIPE_TAX=1` (Stripe Tax on, books tax code; off by decision of 2026-12-02), `RPC_URL` |
 
 `VERCEL` (set by Vercel itself) is what tells the code it is deployed: the preview route then demands the key and error details stay out of responses. `scripts/dev.mjs` never sets it.
 
@@ -74,3 +74,7 @@ Done 2026-12-03 (Vercel Pro, Lulu production webhook `2646051f-…`, Stripe live
 ## If something fails after payment
 
 `curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://desertsyntax.com/api/print/orders?status=failed"` lists them with the error (no email is sent: decided 2026-12-02; check after a sale). Fix the cause, then `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "https://desertsyntax.com/api/print/retry?s=cs_…"`. A retry is refused while a run is in progress (rendering/rendered, touched in the last ten minutes) and once a Lulu job exists, so a duplicate webhook delivery or an eager retry never places a second job. If it cannot be printed, refund from the Stripe dashboard and write to the buyer (the address is on the Stripe session). Refund rule shown to buyers: made to order, no returns for a change of mind; reprint or full refund if Lulu cannot print it or the book arrives damaged or misprinted.
+
+## Studio orders (2026-12-12)
+
+The author's and ae/ra's own copies: a print link carrying the studio code, `/print/?token=N&studio=<PRINT_STUDIO_CODE>`, prices the book at $6 on cream and $7 on the full-bleed paper (`STUDIO.bookUsd` in `lib/config.js`) instead of $15, and shows the paper choice with the `color` variant (full bleed on white), which is offered to nobody else: the quote and the checkout check the code (`isStudio`, `paperFor`, `bookUsdFor`) and the Stripe session carries `metadata.studio = 1` and "· studio" in the payment description, so the orders stand out in Stripe. Fulfilment is unchanged. The code is a Vercel secret; with it unset no link is a studio link; change it if a link leaks. The code is only ever typed into the link by hand (the editions page's print buttons do not carry it).
