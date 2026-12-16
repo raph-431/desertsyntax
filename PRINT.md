@@ -12,6 +12,7 @@ Lulu ───────────▶ POST /api/lulu-webhook ─────
 admin ──────────▶ GET  /api/print/orders[?status=failed] ─ every order and its status, newest first (Bearer ADMIN_TOKEN)
 admin ──────────▶ POST /api/print/retry?s=… ──────────── re-run a failed fulfilment (Bearer ADMIN_TOKEN)
 admin ──────────▶ GET  /api/print/preview?seed=…&variant=…&part=interior|cover ─ the exact print PDF, no payment (&key=ADMIN_TOKEN when deployed)
+                  …&part=book ──────────────────────── the digital edition as one PDF (the reader's format and colours, cover to back cover), for saving; nothing is ordered
 ```
 
 ## Files
